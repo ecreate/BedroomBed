@@ -1,0 +1,3 @@
+- [SSL cert workarounds](ssl-cert-workarounds.md) — git/uv/winget need Windows cert store on this machine
+- [Blender MCP setup](blender-mcp-setup.md) — bed modeled live via blender-mcp in Blender 5.3; setup verified; next: get bed specs
+- [User language](user-language-polish.md) — reply in Polish, explain setup steps concretely
