@@ -1,3 +1,4 @@
 - [SSL cert workarounds](ssl-cert-workarounds.md) — git/uv/winget need Windows cert store on this machine
-- [Blender MCP setup](blender-mcp-setup.md) — bed modeled live via blender-mcp in Blender 5.3; setup verified; next: get bed specs
+- [Blender MCP setup](blender-mcp-setup.md) — bed modeled live via blender-mcp in Blender 5.3; setup verified; specs in bed-design-spec
 - [User language](user-language-polish.md) — reply in Polish, explain setup steps concretely
+- [Bed design spec](bed-design-spec.md) — floating bed 140×200: 90×90 frame with 40×40 rebate, steel legs, 6× SAMLA on platforms, 38 cm clearance

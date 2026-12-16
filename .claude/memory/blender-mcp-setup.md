@@ -16,6 +16,6 @@ Setup status (verified 2026-12-16): Blender 5.3.1 shows "Connected on localhost:
 - Blender side each session: sidebar (N) → vertical tab "MCP for Blender" (bottom) → Start MCP Server / Connect. Blender must stay open.
 - Panel extras (asset libraries, AI generation, cloud render) left off; Poly Haven may be enabled later for free wood/fabric textures.
 
-**Next step:** user still has to give bed specs — mattress size (e.g. 160×200), style (wooden frame / upholstered / platform), headboard (yes/no, type), purpose (visualization only vs. build plan with cut list). Then build live in Blender.
+**Status:** specs received 2026-12-16 (see [[bed-design-spec]]); model built by scripts/build_bed.py.
 
 **How to apply:** if blender tools are missing, Claude Code needs a restart; if they fail to connect, check Blender is open with the server started. See [[ssl-cert-workarounds]].
