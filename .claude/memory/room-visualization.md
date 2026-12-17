@@ -10,7 +10,7 @@ metadata:
 
 Stage 2 of the project, started 2026-12-17: an interactive three.js visualization of the user's bedroom with the new bed (from 5.blend). It must work on a PC (mouse, touchpad) and on a phone (touch).
 
-**Progress as of 2026-12-17 evening:** working, and the user has iterated on it 6 times. The artifact is at version 1797538608-365d.
+**Progress as of 2026-12-17 evening:** working, and the user has iterated on it 6 times. The artifact is at version 1797539355-97bf.
 **Committed and pushed:** 183a7fd (2026-12-17): scripts, web/ and memory. 6.blend (saved by the user 2026-12-17) holds the full scene: the bed in wenge, the room with the chimney, and Cezary. It is the latest file; export with `blender -b 6.blend --python scripts/export_web.py`.
 
 **Artifact:** "Sypialnia z łóżkiem lewitującym", slug 193e55d1-bbdf-4485-aa26-4105b518051d, https://claude.ai/artifact/47oBBDDdN2ZpD1Z5vLj35E (read=owner). To republish:
@@ -27,7 +27,7 @@ For a local check, serve web/ with Blender's Python http.server on 127.0.0.1:876
   - Lights are RectAreaLights placed from "Swiatlo_*" empties (extras sw_w, sw_h, sw_moc), plus a soft-shadow SpotLight.
   - Clicking a part shows its name and its wymiar_mm or opis.
   - View buttons: Od drzwi, Od okna, Z łóżka, Z góry. Above the ceiling, the soffit and hallway hide.
-  - Visibility toggles: Łóżko, Pokój, Cezary (the dog's name; button id t-dog). **Default is the bed only**; when the room is hidden, a shadow-catcher plane is shown. State is kept via claude.hot.
+  - Visibility toggles: Łóżko, Materac (t-mat, on by default; finds the "Materac" node inside the bed group), Pokój, Cezary (the dog's name; button id t-dog). **Default is the bed only**; when the room is hidden, a shadow-catcher plane is shown. State is kept via claude.hot.
 
 **Room content (decided with the user):**
 - **Window wall:** triple window with day-night blinds, a sill and a radiator. The exercise station (atlas, simplified, on a mat) is in the corner by the head wall, ATLAS_U 600 (moved 20 cm toward the window).

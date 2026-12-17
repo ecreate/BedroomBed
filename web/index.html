@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sypialnia z łóżkiem lewitującym</title>
-<meta name="claude:search" content="Interaktywna wizualizacja 3D sypialni z łóżkiem lewitującym 140x200 z drewnianą ramą i stalowymi nogami, w three.js. Widza obraca, przybliża i przesuwa widok myszką, touchpadem lub palcem, przełącza widoki i pokazuje lub chowa łóżko, pokój i psa. Kliknięty element pokazuje swoją nazwę i wymiar. Wieczorne oświetlenie z listew LED przy suficie, szafa, komody i atlas do ćwiczeń.">
+<meta name="claude:search" content="Interaktywna wizualizacja 3D sypialni z łóżkiem lewitującym 140x200 z drewnianą ramą i stalowymi nogami, w three.js. Widza obraca, przybliża i przesuwa widok myszką, touchpadem lub palcem, przełącza widoki i pokazuje lub chowa łóżko, materac, pokój i psa. Kliknięty element pokazuje swoją nazwę i wymiar. Wieczorne oświetlenie z listew LED przy suficie, szafa, komody i atlas do ćwiczeń.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
@@ -53,6 +53,7 @@ button[aria-pressed=true]{background:var(--acc);color:#2a1712}
   </div>
   <div class="grp" role="group" aria-label="Pokaż">
     <button id="t-bed" aria-pressed="true">Łóżko</button>
+    <button id="t-mat" aria-pressed="true">Materac</button>
     <button id="t-room" aria-pressed="false">Pokój</button>
     <button id="t-dog" aria-pressed="false">Cezary</button>
   </div>
@@ -186,8 +187,8 @@ const TEX = {Podloga_plytki: floorTex, Orzech_szafa: walnut(true), Orzech_komoda
 
 // ---------- wczytanie modelu z postępem
 const parts = {above: []};                       // above: chowane przy widoku z góry
-const groups = {bed: [], room: [], dog: []};      // węzły główne modelu wg przełączników
-const vis = {bed: true, room: false, dog: false}; // domyślnie widać tylko łóżko
+const groups = {bed: [], mat: [], room: [], dog: []};      // węzły główne modelu wg przełączników
+const vis = {bed: true, mat: true, room: false, dog: false}; // domyślnie widać tylko łóżko z materacem
 const pickables = [];
 async function fetchModel(url) {
   const res = await fetch(url);
@@ -229,6 +230,8 @@ function toGlb(jsonBuf) {
 function setupModel(root) {
   for (const o of root.children)
     groups[o.name === "Sypialnia_pokoj" ? "room" : o.name === "Pies" ? "dog" : "bed"].push(o);
+  const mattress = root.getObjectByName("Materac");  // w grupie łóżka, osobny przełącznik
+  if (mattress) groups.mat.push(mattress);
   root.traverse(o => {
     const n = o.name || "";
     if (n.startsWith("Swiatlo_")) {
