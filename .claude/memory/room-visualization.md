@@ -11,7 +11,7 @@ metadata:
 Stage 2 of the project, started 2026-12-17: an interactive three.js visualization of the user's bedroom with the new bed (from 5.blend). It must work on a PC (mouse, touchpad) and on a phone (touch).
 
 **Progress as of 2026-12-17 evening:** working, and the user has iterated on it 6 times. The artifact is at version 1797538608-365d.
-**Not committed:** scripts/build_room.py, scripts/export_web.py, web/ (index.html, sypialnia.json) and this memory file. 5.blend was not saved with the room or the dog (they exist only in the live scene; the mattress is unhidden there). Last commit: 12e2b3c (room photos).
+**Committed and pushed:** 183a7fd (2026-12-17): scripts, web/ and memory. 5.blend still lacks the room, dog and wenge colour; they live in the unsaved live scene, so the user should save it as 6.blend.
 
 **Artifact:** "Sypialnia z łóżkiem lewitującym", slug 193e55d1-bbdf-4485-aa26-4105b518051d, https://claude.ai/artifact/47oBBDDdN2ZpD1Z5vLj35E (read=owner). To republish:
 1. Run `blender -b 5.blend --python scripts/export_web.py`.
