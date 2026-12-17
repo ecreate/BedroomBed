@@ -8,15 +8,19 @@ kolekcje "Lozko" i "Pokoj", więc można go uruchamiać wielokrotnie.
 Układ: X = szerokość, Y = długość (+Y = wezgłowie / ściana), Z = góra.
 
 Konstrukcja (wersja 6, 4.blend):
-- rama zewnętrzna: lite belki drewniane 90x90, łączone na ucios 45°,
-- 2 nogi-ramki z rury 40x60 (40 w płaszczyźnie nogi, 60 w głąb): płoza + 4 pionowe
-  słupki, same cięcia pod 90°; osadzone asymetrycznie: 450 mm od krawędzi w nogach,
-  220 mm od krawędzi przy ścianie,
+- rama zewnętrzna: lite belki drewniane 90x90, łączone na ucios 45°; na czole przy
+  wezgłowiu nadstawka z kolejnych belek 90x90 (HEAD_EXTRA warstw, cięcia 90°),
+- 2 nogi-ramki z rury 40x60 (40 w płaszczyźnie nogi, 60 w głąb): płoza + 3 pionowe
+  słupki (końce płozy + środek pod belką środkową), same cięcia pod 90°; osadzone asymetrycznie: 450 mm od krawędzi w nogach,
+  320 mm od krawędzi przy ścianie,
 - górą nogi jest poprzeczka 40x60 leżąca NA PŁASKO (60 w głąb, 40 wysokości),
   wpuszczona między boki drewna; jej spód jest równo ze spodem drewna,
 - na każdym z 4 połączeń poprzeczka/bok drewna: blacha 100x140x5 pod spodem
   (wkręty w górę w drewno, spaw do poprzeczki), a po obu stronach poprzeczki kątowniki
   100x100x5 szer. 40 (spaw do poprzeczki, wkręty poziomo w bok drewna; razem 8),
+- w wewnętrznych narożnikach ramy drewnianej kątowniki 100x100x5 (wkręty w oba boki);
+  przy wezgłowiu, gdzie poprzeczka stoi 100 mm od czoła, narożnik i kątownik poprzeczki
+  są jednym ceownikiem U (spaw do poprzeczki, wkręty w bok i czoło),
 - belka środkowa w 3 odcinkach z rury 40x60 na płasko, równo z poprzeczkami; odcinek
   między nogami przykręcany do poprzeczek przez 2 kątowniki na każdym końcu
   (przyspawane do belki), dzięki czemu nogi i belka rozbierają się na osobne części,
@@ -48,10 +52,11 @@ SLAT_GAP_MAX = 40           # max odstęp między listwami
 SLAT_END_GAP = 2            # luz skrajnej listwy do czoła ramy
 
 FOOT_INSET = 450            # krawędź w nogach łóżka -> oś nogi
-HEAD_INSET = 220            # krawędź przy ścianie -> oś nogi (220: kątownik 100 mieści się do czoła)
+HEAD_INSET = 320            # krawędź przy ścianie -> oś nogi (320: 2 kątowniki 100 między poprzeczką a czołem)
 ANGLE_L, ANGLE_H, ANGLE_T = 100, 40, 5   # kątownik poprzeczka/bok: ramię, szerokość, grubość
 ANGLE_S = 50                # ramię małego kątownika (belka środkowa / czoło ramy)
 LEG_BOT_W = 1000            # rozstaw osi zewnętrznych słupków nogi (szerzej = stabilniej)
+HEAD_EXTRA = 4              # belki 90x90 ułożone na czole przy wezgłowiu (nadstawka)
 
 # do rachunku stabilności (wartości ostrożne, czyli raczej lekkie)
 WOOD_KG_M3 = 500            # sosna ~500, dąb ~700
@@ -247,6 +252,16 @@ for nm, axis, sign, length in (("Rama_bok_lewy", "Y", -1, OL), ("Rama_bok_prawy"
     ob["wymiar_mm"] = f"{BEAM}x{BEAM}, dł. {length}, końce 45°"
 cut += [("drewno", "90x90", OL, 2, "boki, końce 45°"),
         ("drewno", "90x90", OW, 2, "czoła, końce 45°")]
+# Nadstawka wezgłowia: kolejne belki 90x90 na pełną szerokość, ułożone na czole ramy,
+# cięcia 90°; każda warstwa klejona i skręcona z niższą wkrętami konstrukcyjnymi
+Z_HEAD_TOP = Z_TOP + HEAD_EXTRA * BEAM
+for i in range(HEAD_EXTRA):
+    part(f"Rama_wezglowie_nadstawka_{i + 1}", (0, OL / 2 - BEAM / 2, Z_TOP + BEAM * (i + 0.5)),
+         (OW, BEAM, BEAM), oak, bed, g_wood,
+         label=f"{BEAM}x{BEAM}, dł. {OW}, cięcia 90°, warstwa {i + 1} nad czołem")
+if HEAD_EXTRA:
+    cut.append(("drewno", "90x90", OW, HEAD_EXTRA,
+                "nadstawka wezgłowia, cięcia 90°, klejone warstwami + wkręty konstrukcyjne"))
 
 # Rama stalowa: poprzeczki nóg + belka środkowa, wszystko z rury 40x60 na płasko
 g_steel = group("Rama_stalowa", bed)
@@ -287,8 +302,13 @@ def angle_bracket(name, xc, yc, dx, dy, note, arm=ANGLE_L):
 # Kątowniki poprzeczka/rama: po obu stronach każdej poprzeczki (zew = ku czołu ramy,
 # wew = ku środkowi); jedno ramię spawane do boku poprzeczki, drugie przykręcone
 # (2 wkręty) do wewnętrznego lica boku drewna
-for y, d, nm in ((Y_FOOT, -1, "nogi_zew"), (Y_FOOT, 1, "nogi_wew"),
-                 (Y_HEAD, -1, "wezglowie_wew"), (Y_HEAD, 1, "wezglowie_zew")):
+# (od strony czoła przy wezgłowiu zamiast kątownika jest ceownik U, patrz niżej)
+y_gap_head = IL / 2 - (Y_HEAD + TUBE_H / 2)        # poprzeczka wezgłowia -> czoło ramy
+u_head = y_gap_head < 2 * ANGLE_L                   # za ciasno na 2 osobne kątowniki
+legs_ang = [(Y_FOOT, -1, "nogi_zew"), (Y_FOOT, 1, "nogi_wew"), (Y_HEAD, -1, "wezglowie_wew")]
+if not u_head:
+    legs_ang.append((Y_HEAD, 1, "wezglowie_zew"))
+for y, d, nm in legs_ang:
     for s, side in ((-1, "L"), (1, "P")):
         angle_bracket(f"Katownik_{nm}_{side}", s * IW / 2, y + d * TUBE_H / 2, -s, d,
                       "spaw do poprzeczki, 2 wkręty w bok ramy")
@@ -298,52 +318,75 @@ for y, d, nm in ((Y_FOOT, -1, "nogi_zew"), (Y_FOOT, 1, "nogi_wew"),
 for y, d, nm in ((Y_FOOT, 1, "nogi"), (Y_HEAD, -1, "wezglowie")):
     for s, side in ((-1, "L"), (1, "P")):
         angle_bracket(f"Katownik_srodek_{nm}_{side}", s * TUBE_H / 2, y + d * TUBE_H / 2,
-                      s, d, "spaw do belki środkowej, 2 śruby w bok poprzeczki")
+                      s, d, "spaw do belki środkowej, 2 śruby w bok poprzeczki", arm=ANGLE_S)
 # Małe kątowniki: krótkie odcinki belki środkowej (spawane do nóg) przykręcone drugim
 # końcem do wewnętrznego lica czoła ramy drewnianej, po 2 na koniec
 for d, nm in ((-1, "nogi"), (1, "wezglowie")):
     for s, side in ((-1, "L"), (1, "P")):
         angle_bracket(f"Katownik_czolo_{nm}_{side}", s * TUBE_H / 2, d * IL / 2, s, -d,
                       "spaw do belki środkowej, 2 wkręty w czoło ramy", arm=ANGLE_S)
-cut += [("stal", f"płaskownik {ANGLE_H}x{ANGLE_T}", 2 * ANGLE_L, 12,
+# Kątowniki w wewnętrznych narożnikach ramy drewnianej (wzmocnienie ucios 45°):
+# oba ramiona przykręcone do drewna (czoło i bok). Przy wezgłowiu, gdzie poprzeczka stoi
+# za blisko czoła, narożnik i kątownik poprzeczki łączą się w jeden ceownik U:
+# spaw do poprzeczki, wkręty w bok i w czoło ramy.
+n_big = 0
+for d, nm in ((-1, "nogi"), (1, "wezglowie")):
+    for s, side in ((-1, "L"), (1, "P")):
+        if d > 0 and u_head:
+            y0 = Y_HEAD + TUBE_H / 2
+            bm = bmesh.new()
+            zc = Z_WOOD + ANGLE_H / 2
+            x_arm = s * (IW / 2 - ANGLE_L / 2)
+            box_into(bm, (x_arm, y0 + ANGLE_T / 2, zc), (ANGLE_L, ANGLE_T, ANGLE_H))
+            box_into(bm, (x_arm, IL / 2 - ANGLE_T / 2, zc), (ANGLE_L, ANGLE_T, ANGLE_H))
+            box_into(bm, (s * (IW / 2 - ANGLE_T / 2), (y0 + IL / 2) / 2, zc),
+                     (ANGLE_T, y_gap_head - 2 * ANGLE_T, ANGLE_H))
+            ob = obj_from_bm(f"Ceownik_wezglowie_{side}", bm, steel, bed)
+            ob.parent = g_steel
+            ob["wymiar_mm"] = (f"ceownik U {ANGLE_L}/{y_gap_head:.0f}/{ANGLE_L} x{ANGLE_T}, "
+                               f"szer. {ANGLE_H}: spaw do poprzeczki, wkręty w bok i czoło")
+        else:
+            angle_bracket(f"Katownik_rog_{nm}_{side}", s * IW / 2, d * IL / 2, -s, -d,
+                          "wkręty w czoło i w bok ramy")
+            n_big += 1
+n_big += 2 * len(legs_ang)
+cut += [("stal", f"płaskownik {ANGLE_H}x{ANGLE_T}", 2 * ANGLE_L, n_big,
          f"kątowniki {ANGLE_L}x{ANGLE_L} (zgięty płaskownik lub odcinek kątownika): "
-         "8 poprzeczka/rama + 4 belka środkowa/poprzeczki"),
-        ("stal", f"płaskownik {ANGLE_H}x{ANGLE_T}", 2 * ANGLE_S, 4,
-         f"kątowniki {ANGLE_S}x{ANGLE_S}: krótkie odcinki belki środkowej / czoła ramy")]
+         "poprzeczki/rama + narożniki ramy"),
+        ("stal", f"płaskownik {ANGLE_H}x{ANGLE_T}", 2 * ANGLE_S, 8,
+         f"kątowniki {ANGLE_S}x{ANGLE_S}: 4 belka środkowa/poprzeczki, 4 belka/czoła ramy")]
+if u_head:
+    cut.append(("stal", f"płaskownik {ANGLE_H}x{ANGLE_T}", 2 * ANGLE_L + y_gap_head, 2,
+                "ceowniki U przy wezgłowiu (zgięte 2x pod 90°)"))
 
 # Nogi: prostokątne ramki pod poprzeczkami (40 w płaszczyźnie, 60 w głąb), same cięcia 90°:
-# płoza na podłodze + 4 pionowe słupki w równych odstępach (zewnętrzne na końcach płozy),
-# słupki spawane do płozy i do spodu poprzeczki
+# płoza na podłodze + 3 pionowe słupki: na końcach płozy i na środku (pod belką środkową,
+# która oddaje tam obciążenie z listew); słupki spawane do płozy i do spodu poprzeczki
 runner_len = LEG_BOT_W + TUBE_W
 post_len = LEG_H - TUBE_W
 for y, nm in ((Y_FOOT, "nogi"), (Y_HEAD, "wezglowie")):
     g_leg = group(f"Noga_stal_{nm}", bed, g_steel)
     part(f"Noga_{nm}_ploza", (0, y, TUBE_W / 2), (runner_len, TUBE_H, TUBE_W), steel, bed,
          g_leg, label=f"{TUBE_W}x{TUBE_H}, dł. {runner_len}, cięcia 90°")
-    for s, side in ((-1, "L"), (1, "P")):
-        for frac, kind in ((1, "zew"), (1 / 3, "wew")):
-            part(f"Noga_{nm}_slupek_{kind}_{side}",
-                 (s * LEG_BOT_W / 2 * frac, y, TUBE_W + post_len / 2),
-                 (TUBE_W, TUBE_H, post_len), steel, bed, g_leg,
-                 label=f"{TUBE_W}x{TUBE_H}, dł. {post_len}, cięcia 90°")
+    for x, kind in ((-LEG_BOT_W / 2, "zew_L"), (0, "srodek"), (LEG_BOT_W / 2, "zew_P")):
+        part(f"Noga_{nm}_slupek_{kind}", (x, y, TUBE_W + post_len / 2),
+             (TUBE_W, TUBE_H, post_len), steel, bed, g_leg,
+             label=f"{TUBE_W}x{TUBE_H}, dł. {post_len}, cięcia 90°")
 cut += [("stal", "40x60", runner_len, 2, "nogi: płozy"),
-        ("stal", "40x60", post_len, 8, "nogi: słupki (4 na nogę, co 1/3 płozy)")]
+        ("stal", "40x60", post_len, 6, "nogi: słupki (3 na nogę: końce płozy + środek)")]
 
 # Stelaż: wsporniki listew przy bokach + listwy.
-# Każdy koniec przy poprzeczce zaczyna się za kątownikiem (ANGLE_T od poprzeczki) i ma od
-# strony drewna wpust ANGLE_T głęboki na długości ramienia kątownika.
+# Każdy koniec zaczyna się za kątownikiem (ANGLE_T od poprzeczki / czoła ramy) i ma od
+# strony drewna wpust ANGLE_T głęboki na długości ramienia kątownika
+# (przy poprzeczce kątownik duży, przy narożniku ramy mały).
 g_slats = group("Stelaz_listwy", bed)
 z_bat = SLAT_BOT - BATTEN_H / 2
-notch_len = ANGLE_L - ANGLE_T
 for s, side in ((-1, "L"), (1, "P")):
     for tag, a, b in SPANS:
-        notches = []
-        if tag != "1_nogi":          # koniec od strony a styka się z poprzeczką
-            a += ANGLE_T
-            notches.append((a, min(b, a + notch_len)))
-        if tag != "3_wezglowie":     # koniec od strony b styka się z poprzeczką
-            b -= ANGLE_T
-            notches.append((max(a, b - notch_len), b))
+        notch_a = notch_b = ANGLE_L - ANGLE_T
+        a += ANGLE_T
+        b -= ANGLE_T
+        notches = [(a, min(b, a + notch_a)), (max(a, b - notch_b), b)]
         yc = (a + b) / 2
         bm = bmesh.new()
         cuts = sorted({a, b, *[p for n in notches for p in n]})
@@ -358,9 +401,11 @@ for s, side in ((-1, "L"), (1, "P")):
         ob.parent = g_slats
         ob.matrix_world = Matrix.Translation(
             Vector((s * (IW / 2 - BATTEN_W / 2), yc, z_bat)) * MM)
-        n_lens = sorted({round(n1 - n0) for n0, n1 in notches})
-        note = (f", wpust {ANGLE_T} mm na {len(notches)} końc"
-                f"{'ach' if len(notches) > 1 else 'u'}, dł. {'/'.join(map(str, n_lens))}")
+        if notches[0][1] >= notches[1][0]:
+            note = f", wpust {ANGLE_T} mm na całej długości"
+        else:
+            note = (f", wpust {ANGLE_T} mm na obu końcach, dł. "
+                    f"{notches[0][1] - notches[0][0]:.0f}/{notches[1][1] - notches[1][0]:.0f}")
         ob["wymiar_mm"] = f"łata {BATTEN_W}x{BATTEN_H} na płasko, dł. {b - a:.0f}{note}"
         if side == "L":
             cut.append(("drewno", f"{BATTEN_W}x{BATTEN_H}", b - a, 2,
@@ -475,6 +520,9 @@ box_top = CASTOR_H + PLAT_T + BOX_H
 print(f"Wymiar zewnętrzny: {OW} x {OL} mm; rama drewniana {Z_WOOD}-{Z_TOP} mm, "
       f"listwy {SLAT_BOT}-{SLAT_TOP}, góra materaca {SLAT_TOP + MATTRESS_H} mm "
       f"(materac schowany w ramie na {Z_TOP - SLAT_TOP} mm)")
+if HEAD_EXTRA:
+    print(f"Wezgłowie: {1 + HEAD_EXTRA} belek, góra {Z_HEAD_TOP} mm, "
+          f"{Z_HEAD_TOP - (SLAT_TOP + MATTRESS_H)} mm nad materacem")
 print(f"Poprzeczki i belka środkowa {Z_WOOD}-{SLAT_BOT} mm; nogi {LEG_H} mm; "
       f"miejsce na platformę wzdłuż {y_hi - y_lo:.0f} mm (potrzeba {plat_l})")
 print(f"Listwy: {len(ys)} szt., odstępy {min(gaps):.1f}-{max(gaps):.1f} mm")
@@ -490,10 +538,12 @@ wood_m3 = sum(q * L * (int(p.split("x")[0]) * int(p.split("x")[1])) * 1e-9
               for m, p, L, q, _ in cut if m == "drewno")
 steel_m = sum(q * L / 1000 for m, p, L, q, _ in cut if m == "stal" and p == "40x60")
 W = wood_m3 * WOOD_KG_M3 + steel_m * STEEL_KG_M + MATTRESS_KG
+W_head = HEAD_EXTRA * OW * BEAM * BEAM * 1e-9 * WOOD_KG_M3   # nadstawka przesuwa środek ciężkości
+y_cg = W_head * (OL / 2 - BEAM / 2) / W
 b = LEG_BOT_W / 2                                   # krawędź podparcia w poprzek
 y_foot_edge = Y_FOOT - TUBE_H / 2                   # zewnętrzne lico płozy w nogach
 tip_side = W * b / (OW / 2 - b)
-tip_foot = W * (-y_foot_edge) / (y_foot_edge + OL / 2)
+tip_foot = W * (y_cg - y_foot_edge) / (y_foot_edge + OL / 2)
 print(f"Masa łóżka ok. {W:.0f} kg (drewno {wood_m3 * WOOD_KG_M3:.0f}, "
       f"stal {steel_m:.1f} m = {steel_m * STEEL_KG_M:.0f}, materac {MATTRESS_KG})")
 print(f"Przewróci się przy ciężarze na samej krawędzi: z boku {tip_side:.0f} kg, "

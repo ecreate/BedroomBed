@@ -1,5 +1,5 @@
 - [SSL cert workarounds](ssl-cert-workarounds.md) — git/uv/winget need Windows cert store on this machine
 - [Blender MCP setup](blender-mcp-setup.md) — bed modeled live via blender-mcp in Blender 5.3; setup verified; specs in bed-design-spec
 - [User language](user-language-polish.md) — reply in Polish, explain setup steps concretely
-- [Script sync at milestones](script-update-milestones.md) — update build_bed.py only together with a push
+- [Script and scene sync](script-update-milestones.md) — changes go into build_bed.py and the scene is rebuilt from it; check for manual edits first
 - [Bed design spec](bed-design-spec.md) — floating bed 140×200: solid 90×90 wood, welded 40×60 steel, trapezoid legs, 4× SAMLA; current state and open points
