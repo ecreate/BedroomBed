@@ -224,7 +224,7 @@ except TypeError:
 bed = collection("Lozko")
 room = collection("Pokoj")
 
-oak = material("Dab", (0.50, 0.30, 0.15), rough=0.55)
+oak = material("Wenge", (0.075, 0.050, 0.036), rough=0.55)   # rama: wenge, ciemny szarobrąz jak szafa, mniej nasycony
 pine = material("Sosna_stelaz", (0.75, 0.58, 0.38), rough=0.7)
 steel = material("Stal_czarna", (0.015, 0.015, 0.015), rough=0.45, metal=0.8)
 fabric = material("Materac", (0.88, 0.87, 0.84), rough=0.9)

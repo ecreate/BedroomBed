@@ -3,3 +3,4 @@
 - [User language](user-language-polish.md) — reply in Polish, explain setup steps concretely
 - [Script and scene sync](script-update-milestones.md) — changes go into build_bed.py and the scene is rebuilt from it; check for manual edits first
 - [Bed design spec](bed-design-spec.md) — floating bed 140×200: solid 90×90 wood, welded 40×60 steel, trapezoid legs, 4× SAMLA; current state and open points
+- [Room visualization](room-visualization.md) — stage 2: bedroom + three.js viewer artifact; progress, pipeline, uncommitted files, next steps

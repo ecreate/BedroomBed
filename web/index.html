@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sypialnia z łóżkiem lewitującym</title>
+<meta name="claude:search" content="Interaktywna wizualizacja 3D sypialni z łóżkiem lewitującym 140x200 z drewnianą ramą i stalowymi nogami, w three.js. Widza obraca, przybliża i przesuwa widok myszką, touchpadem lub palcem, przełącza widoki i pokazuje lub chowa łóżko, pokój i psa. Kliknięty element pokazuje swoją nazwę i wymiar. Wieczorne oświetlenie z listew LED przy suficie, szafa, komody i atlas do ćwiczeń.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16110d;--panel:rgba(30,21,15,.84);--ink:#f4ede4;--mute:#c9b9a8;--line:rgba(255,236,210,.16);--acc:#f0b4a6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
+#scene{position:fixed;inset:0;touch-action:none}
+#scene canvas{display:block;width:100%;height:100%;outline:none}
+header{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 12px) 16px 0;pointer-events:none;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+h1{margin:0;font-size:clamp(20px,3.4vw,30px);line-height:1.05;font-weight:800;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+h1 small{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:6px;letter-spacing:0}
+#hint{max-width:300px;font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;transition:opacity .6s}
+#hint.off{opacity:0}
+nav{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none}
+.grp{display:flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;pointer-events:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font:700 14px Manrope,system-ui,sans-serif;color:var(--ink);background:transparent;border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:rgba(255,236,210,.08)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button[aria-pressed=true]{background:var(--acc);color:#2a1712}
+#info{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 132px);width:min(440px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 44px 12px 16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#info[hidden]{display:none}
+#info b{display:block;font-size:16px}
+#info span{color:var(--mute);font-size:14px}
+#info button{position:absolute;top:4px;right:4px;min-height:40px;padding:0 12px;font-size:18px}
+#load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:15px}
+#load i{display:block;width:220px;height:4px;margin:12px auto 0;background:var(--line);border-radius:2px;overflow:hidden}
+#load i b{display:block;height:100%;width:0;background:var(--acc)}
+@media(max-width:640px){#hint{display:none}#info{bottom:calc(env(safe-area-inset-bottom) + 170px)}button{padding:0 11px;font-size:13px}}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<header>
+  <h1>Sypialnia z łóżkiem lewitującym<small>Łóżko 140×200 w miejscu starego materaca · wymiary pokoju szacowane ze zdjęć</small></h1>
+  <div id="hint">Przeciągnij, żeby obracać. Kółko, touchpad lub szczypanie przybliża. Prawy przycisk lub dwa palce przesuwa. Kliknij element, żeby zobaczyć jego wymiar.</div>
+</header>
+<div id="load"><div>Wczytywanie modelu<span id="pct"></span><i><b id="bar"></b></i></div></div>
+<div id="info" hidden><b id="iname"></b><span id="idim"></span><button id="iclose" aria-label="Zamknij opis">×</button></div>
+<nav>
+  <div class="grp" role="group" aria-label="Widok">
+    <button id="v-door" aria-pressed="false">Od drzwi</button>
+    <button id="v-window" aria-pressed="false">Od okna</button>
+    <button id="v-bed" aria-pressed="false">Z łóżka</button>
+    <button id="v-top" aria-pressed="false">Z góry</button>
+  </div>
+  <div class="grp" role="group" aria-label="Pokaż">
+    <button id="t-bed" aria-pressed="true">Łóżko</button>
+    <button id="t-room" aria-pressed="false">Pokój</button>
+    <button id="t-dog" aria-pressed="false">Cezary</button>
+  </div>
+</nav>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {RectAreaLightUniformsLib} from "three/addons/lights/RectAreaLightUniformsLib.js";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+{
+const $ = id => document.getElementById(id);
+const mobile = matchMedia("(pointer:coarse)").matches;
+
+// Pokój we współrzędnych sceny (m): x od ściany z oknem do szafy, z od wezgłowia do komody
+const R = {x0: -2.07, x1: 2.03, z0: -1.095, z1: 2.855, h: 2.6};
+const VIEWS = {
+  door:   {pos: [1.25, 1.65, 2.3], tgt: [-0.4, 0.5, -0.2]},
+  window: {pos: [-1.75, 1.6, 2.4], tgt: [0.1, 0.55, -0.1]},
+  bed:    {pos: [0.2, 1.15, 0.6],  tgt: [-0.6, 0.9, 2.4]},
+  top:    {pos: [-0.02, 7.6, 2.8], tgt: [-0.02, 0, 0.88]},
+};
+
+const renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: "high-performance"});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+$("scene").appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x16110d);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.22;
+
+const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 60);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.screenSpacePanning = true;
+controls.minDistance = 0.3;
+controls.maxDistance = 14;
+controls.zoomToCursor = true;
+
+// ---------- oświetlenie: listwy LED (RectAreaLight), miękkie tło, lampa z cieniem
+RectAreaLightUniformsLib.init();
+scene.add(new THREE.HemisphereLight(0xfff4e6, 0x5a3e2a, 0.55));
+const shadowLamp = new THREE.SpotLight(0xffeedd, 9, 0, 1.25, 0.9, 2);
+shadowLamp.position.set(-0.02, 2.5, 0.88);
+shadowLamp.target.position.set(-0.02, 0, 0.88);
+shadowLamp.castShadow = true;
+shadowLamp.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+shadowLamp.shadow.camera.near = 0.2;
+shadowLamp.shadow.camera.far = 4;
+shadowLamp.shadow.bias = -0.0004;
+shadowLamp.shadow.normalBias = 0.02;
+shadowLamp.shadow.radius = 4;
+scene.add(shadowLamp, shadowLamp.target);
+// cień pod łóżkiem, gdy pokój jest schowany (sama podłoga-łapacz cienia)
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({opacity: 0.35}));
+ground.rotation.x = -Math.PI / 2;
+ground.position.set(-0.02, 0.001, 0.88);
+ground.receiveShadow = true;
+scene.add(ground);
+
+// ---------- tekstury rysowane w przeglądarce (bez plików graficznych)
+function rng(seed) {
+  return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+}
+function canvasTex(w, h, draw, rx, ry) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+function grain(g, x, y, w, h, r, along, dark) {
+  for (let i = 0; i < (along ? h : w) / 3; i++) {
+    const p = r() * (along ? h : w);
+    g.globalAlpha = 0.04 + r() * 0.12;
+    g.strokeStyle = r() < 0.65 ? dark : "#a07650";
+    g.lineWidth = 0.6 + r() * 2;
+    g.beginPath();
+    const ph = r() * 6, amp = 1 + r() * 4;
+    for (let s = 0; s <= (along ? w : h); s += 12) {
+      const q = p + Math.sin(s * 0.012 + ph) * amp;
+      along ? g.lineTo(x + s, y + q) : g.lineTo(x + q, y + s);
+    }
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+// płytki drewnopodobne 20 x 120 cm, wzdłuż osi x
+const floorTex = canvasTex(1024, 512, (g, w, h) => {
+  const r = rng(7), row = h / 6, len = w / 2;
+  for (let j = 0; j < 6; j++) {
+    const off = ((j * 0.37) % 1) * len;
+    for (let k = -1; k < 3; k++) {
+      const x = k * len + off, l = 25 + r() * 9;
+      g.fillStyle = `hsl(${22 + r() * 8} 30% ${l}%)`;
+      g.fillRect(x, j * row, len, row);
+      grain(g, x, j * row, len, row, r, true, "#1c1009");
+      g.fillStyle = "rgba(22,14,8,.85)";
+      g.fillRect(x, j * row, 2, row);
+    }
+    g.fillStyle = "rgba(22,14,8,.85)";
+    g.fillRect(0, j * row, w, 2);
+  }
+}, 1 / 2.4, 1 / 1.2);
+const walnut = vertical => canvasTex(512, 512, (g, w, h) => {
+  const r = rng(vertical ? 3 : 5);
+  g.fillStyle = "#4a3222"; g.fillRect(0, 0, w, h);
+  grain(g, 0, 0, w, h, r, !vertical, "#1f130b");
+}, vertical ? 1 / 0.6 : 1 / 1.2, vertical ? 1 / 1.2 : 1 / 0.6);
+const blindTex = canvasTex(8, 128, (g, w, h) => {
+  g.fillStyle = "#5a4535"; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#b9a38b"; g.fillRect(0, h * 0.62, w, h * 0.38);
+}, 1, 1 / 0.1);
+const TEX = {Podloga_plytki: floorTex, Orzech_szafa: walnut(true), Orzech_komoda: walnut(false),
+             Roleta_dzien_noc: blindTex};
+
+// ---------- wczytanie modelu z postępem
+const parts = {above: []};                       // above: chowane przy widoku z góry
+const groups = {bed: [], room: [], dog: []};      // węzły główne modelu wg przełączników
+const vis = {bed: true, room: false, dog: false}; // domyślnie widać tylko łóżko
+const pickables = [];
+async function fetchModel(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(res.status + " " + res.statusText);
+  const total = +res.headers.get("Content-Length") || 0;
+  const reader = res.body.getReader(), chunks = [];
+  let got = 0;
+  for (;;) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    $("pct").textContent = total ? ` ${Math.round(got / total * 100)}%` : ` ${Math.round(got / 1024)} KB`;
+    $("bar").style.width = total ? `${got / total * 100}%` : "60%";
+  }
+  const buf = new Uint8Array(got);
+  let o = 0;
+  for (const c of chunks) { buf.set(c, o); o += c.length; }
+  return buf.buffer;
+}
+
+// glTF w JSON z buforem base64 -> GLB w pamięci (bez pobierania adresu data:)
+function toGlb(jsonBuf) {
+  const g = JSON.parse(new TextDecoder().decode(jsonBuf));
+  const b64 = g.buffers[0].uri.split(",")[1];
+  delete g.buffers[0].uri;
+  const raw = atob(b64), bin = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
+  let js = new TextEncoder().encode(JSON.stringify(g));
+  const jl = Math.ceil(js.length / 4) * 4, bl = Math.ceil(bin.length / 4) * 4;
+  const out = new Uint8Array(12 + 8 + jl + 8 + bl), dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true);
+  dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true);
+  out.fill(0x20, 20, 20 + jl); out.set(js, 20);
+  dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true);
+  out.set(bin, 28 + jl);
+  return out.buffer;
+}
+
+function setupModel(root) {
+  for (const o of root.children)
+    groups[o.name === "Sypialnia_pokoj" ? "room" : o.name === "Pies" ? "dog" : "bed"].push(o);
+  root.traverse(o => {
+    const n = o.name || "";
+    if (n.startsWith("Swiatlo_")) {
+      const e = o.userData, w = Math.max(e.sw_w, 0.04), d = Math.max(e.sw_h, 0.04);
+      const l = new THREE.RectAreaLight(0xfff1dc, e.sw_moc * 1.1 / (w * d) ** 0.5, w, d);
+      o.getWorldPosition(l.position);
+      l.rotation.x = -Math.PI / 2;           // świeci w dół; szerokość wzdłuż x, wysokość wzdłuż z
+      scene.add(l);
+    }
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (TEX[m.name]) { m.map = TEX[m.name]; m.color.set(0xffffff); m.needsUpdate = true; }
+    const room = /^(Podloga|Sufit|Sciana|Korytarz|Zabudowa|LED|Listwy_przy)/.test(n);
+    o.castShadow = !room && !/^(Okno|Rolety|Parapet)/.test(n);
+    o.receiveShadow = true;
+    if (/^(Zabudowa|LED|Korytarz|Drzwi_skrzydlo)/.test(n)) parts.above.push(o);
+    if (!/^(Podloga|Sufit|Sciana|Korytarz|LED|Zabudowa)/.test(n)) pickables.push(o);
+  });
+}
+
+// ---------- widoki i przełączniki
+let tween = null;
+function goView(key, instant) {
+  const v = VIEWS[key];
+  for (const b of document.querySelectorAll("[id^=v-]")) b.setAttribute("aria-pressed", b.id === "v-" + key);
+  const to = {pos: new THREE.Vector3(...v.pos), tgt: new THREE.Vector3(...v.tgt)};
+  if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    camera.position.copy(to.pos); controls.target.copy(to.tgt); controls.update(); return;
+  }
+  tween = {t: 0, from: {pos: camera.position.clone(), tgt: controls.target.clone()}, to};
+}
+function toggle(k) {
+  vis[k] = !vis[k];
+  applyVis();
+  save();
+}
+const show = (list, on) => list.forEach(o => (o.visible = on));
+function applyVis() {
+  for (const k in groups) {
+    show(groups[k], vis[k]);
+    $("t-" + k).setAttribute("aria-pressed", vis[k]);
+  }
+  ground.visible = !vis.room;
+  if (mark.visible && !shown(picked)) closeInfo();
+}
+const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+
+// ---------- klik w element: nazwa i wymiar
+const WORDS = {Katownik: "Kątownik", wezglowie: "wezgłowie", slupek: "słupek", srodek: "środek",
+  ploza: "płoza", Podloga: "Podłoga", Sciana: "Ściana", Polka: "Półka", Komodka: "Komódka",
+  Wlacznik: "Włącznik", swiatla: "światła", oscieznica: "ościeżnica", skrzydlo: "skrzydło",
+  przypodlogowe: "przypodłogowe", obciazenie: "obciążenie", zew: "zewnętrzny", wew: "wewnętrzny",
+  czolo: "czoło", rog: "narożnik", Kolka: "Kółka", L: "(lewy)", P: "(prawy)", nogi: "nogi"};
+const pretty = n => n.split("_").map(w => WORDS[w] || w).join(" ").replace(/^./, c => c.toUpperCase());
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+const box3 = new THREE.Box3(), mark = new THREE.Box3Helper(box3, 0xf0b4a6);
+mark.visible = false;
+scene.add(mark);
+let down = null, picked = null;
+renderer.domElement.addEventListener("pointerdown", e => {
+  down = {x: e.clientX, y: e.clientY, t: performance.now()};
+  $("hint").classList.add("off");
+});
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || performance.now() - down.t > 500) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(pickables.filter(shown), false)
+    .find(h => h.face && h.face.normal.clone().transformDirection(h.object.matrixWorld).dot(ray.ray.direction) < 0.2);
+  if (!hit) { closeInfo(); return; }
+  const o = picked = hit.object;
+  $("iname").textContent = pretty(o.name);
+  $("idim").textContent = o.userData.wymiar_mm || o.userData.opis || "";
+  $("info").hidden = false;
+  box3.setFromObject(o).expandByScalar(0.006);
+  mark.visible = true;
+});
+function closeInfo() { $("info").hidden = true; mark.visible = false; }
+$("iclose").addEventListener("click", closeInfo);
+
+// ---------- stan zachowany przy odświeżeniu strony
+function state() {
+  return {cam: camera.position.toArray(), tgt: controls.target.toArray(),
+          vis: {...vis}};
+}
+function save() { try { window.claude?.hot?.snapshot?.(state); } catch (e) {} }
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  // telefon pionowo: pilnuj ok. 62° w poziomie (z limitem 90° w pionie)
+  camera.fov = w < h ? Math.min(90, 2 * Math.atan(Math.tan(31 * Math.PI / 180) * h / w) * 180 / Math.PI) : 55;
+  camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize);
+resize();
+
+const clock = new THREE.Clock();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (tween) {
+    tween.t = Math.min(1, tween.t + dt / 0.9);
+    const k = tween.t < 0.5 ? 4 * tween.t ** 3 : 1 - (-2 * tween.t + 2) ** 3 / 2;
+    camera.position.lerpVectors(tween.from.pos, tween.to.pos, k);
+    controls.target.lerpVectors(tween.from.tgt, tween.to.tgt, k);
+    if (tween.t === 1) { tween = null; save(); }
+  }
+  controls.update();
+  if (camera.position.y < 0.12) camera.position.y = 0.12;
+  const inside = camera.position.y < R.h - 0.05;     // nad sufitem: bez zabudowy i korytarza
+  if (parts.above.length && parts.above[0].visible !== inside) show(parts.above, inside);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+controls.addEventListener("start", () => {
+  tween = null;
+  for (const b of document.querySelectorAll("[id^=v-]")) b.setAttribute("aria-pressed", "false");
+});
+controls.addEventListener("end", save);
+
+async function start(saved) {
+  try {
+    const buf = toGlb(await fetchModel("sypialnia.json"));
+    const gltf = await new Promise((ok, bad) => new GLTFLoader().parse(buf, "", ok, bad));
+    scene.add(gltf.scene);
+    setupModel(gltf.scene);
+  } catch (err) {
+    $("load").firstElementChild.textContent = "Nie udało się wczytać modelu: " + err.message;
+    return;
+  }
+  $("load").remove();
+  for (const k of Object.keys(VIEWS)) $("v-" + k).addEventListener("click", () => goView(k));
+  for (const k in groups) $("t-" + k).addEventListener("click", () => toggle(k));
+  if (saved && saved.vis) Object.assign(vis, saved.vis);
+  applyVis();
+  if (saved && saved.cam) {
+    camera.position.fromArray(saved.cam); controls.target.fromArray(saved.tgt);
+  } else {
+    goView("door", true);
+  }
+  controls.update();
+  frame();
+}
+const hot = window.claude?.hot;
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>

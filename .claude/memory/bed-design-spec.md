@@ -11,6 +11,7 @@ metadata:
 Requirements given by the user on 2026-12-16:
 - Mattress 140×200. Style: floating bed ("łóżko lewitujące"), LED strip underneath.
 - Frame from 90×90 mm wooden beams, with an inner rebate of about 40×40 mm in the top inner edge that the mattress sits in (user drew an L-profile sketch).
+- Wood finish (2026-12-17): wenge, a dark grey-brown similar to the walnut wardrobe but less saturated. Material "Wenge" (linear 0.075, 0.050, 0.036) in build_bed.py; it was "Dab" (oak) before.
 - Slatted base (Lattenrost) from wooden slats, e.g. 20×30 mm.
 - Metal legs in the style of holz4home "Massivholzbett Metall 140x200" (black steel trapezoid frames set back under the bed; reference image docs/H4H463.4Cover.avif).
 - Legs must not be visible when standing about 1–2 m from the bed.
