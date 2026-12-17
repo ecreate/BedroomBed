@@ -1,4 +1,4 @@
-"""Parametryczny model łóżka lewitującego 140x200 (Blender 5.3).
+"""Parametryczny model łóżka lewitującego 140x200 (Blender 5.3), stan jak w 4.blend.
 
 Uruchomienie w Blenderze (lub przez blender-mcp):
     exec(open(r"D:\\Projects\\BedroomBed\\scripts\\build_bed.py", encoding="utf-8").read())
@@ -7,13 +7,20 @@ Wszystkie wymiary poniżej w milimetrach. Skrypt usuwa i buduje od nowa
 kolekcje "Lozko" i "Pokoj", więc można go uruchamiać wielokrotnie.
 Układ: X = szerokość, Y = długość (+Y = wezgłowie / ściana), Z = góra.
 
-Konstrukcja (wersja 2):
+Konstrukcja (wersja 6, 4.blend):
 - rama zewnętrzna: lite belki drewniane 90x90, łączone na ucios 45°,
-- pod spodem spawana rama stalowa z rury 40x60 (stoi 60 w pionie):
-  obwód przy wewnętrznych licach drewna, 2 poprzeczki nad nogami, belka środkowa,
-- rama drewniana leży na stalowych łapach (blacha 5 mm) przyspawanych do obwodu,
-- nogi: 2 trapezy z tej samej rury (40 w płaszczyźnie trapezu, 60 w głąb),
-- stelaż z listew 20x30 leży na ramie stalowej, materac wpuszczony w ramę drewnianą,
+- 2 nogi-ramki z rury 40x60 (40 w płaszczyźnie nogi, 60 w głąb): płoza + 4 pionowe
+  słupki, same cięcia pod 90°; osadzone asymetrycznie: 450 mm od krawędzi w nogach,
+  200 mm od krawędzi przy ścianie,
+- górą nogi jest poprzeczka 40x60 leżąca NA PŁASKO (60 w głąb, 40 wysokości),
+  wpuszczona między boki drewna; jej spód jest równo ze spodem drewna,
+- na każdym z 4 połączeń poprzeczka/bok drewna: blacha 100x140x5 pod spodem
+  (wkręty w górę w drewno, spaw do poprzeczki),
+- belka środkowa w 3 odcinkach z rury 40x60 na płasko, równo z poprzeczkami,
+- wsporniki listew: łata 50x30 na płasko, przykręcona do wewnętrznego lica boków,
+  góra równo z górą poprzeczek; 3 odcinki na bok (przerwane poprzeczkami),
+- stelaż: listwy 48x24 leżą na wspornikach, belce środkowej i NA poprzeczkach
+  (na środku każdej poprzeczki jest listwa), materac 30 cm wpuszczony w ramę,
 - 2 platformy na kółkach po 2 skrzynki SAMLA, wysuwane na boki.
 """
 import math
@@ -23,23 +30,23 @@ import bpy
 from mathutils import Matrix, Vector
 
 # ---------------------------------------------------------------- parametry
-MATTRESS_W, MATTRESS_L, MATTRESS_H = 1400, 2000, 200
-FIT = 5                     # luz na materac (łącznie na szerokości i długości)
+MATTRESS_W, MATTRESS_L, MATTRESS_H = 1400, 2000, 300
+FIT = 10                    # luz na materac (łącznie na szerokości i długości; ok. 5 mm na stronę pod prześcieradło)
 BEAM = 90                   # lita belka ramy 90x90
-MATTRESS_SINK = 40          # o ile rama drewniana wystaje ponad listwy stelaża
+Z_WOOD = 326                # spód ramy drewnianej = spód poprzeczek nóg
 
-SLAT_BOT = 380              # spód listew nad podłogą (28 cm SAMLA + 10 cm platforma)
-SLAT_W, SLAT_H = 30, 20     # listwy stelaża (leżą płasko)
-SLAT_GAP_MAX = 45           # max odstęp między listwami
+TUBE_W, TUBE_H = 40, 60     # rura stalowa 40x60 (wąski x szeroki bok)
+PLATE_W, PLATE_L, PLATE_T = 100, 140, 5   # blacha uchwytu: w poprzek, wzdłuż, grubość
+PLATE_ON_WOOD = 45          # ile blachy wchodzi pod drewno (reszta pod poprzeczkę)
 
-TUBE_W, TUBE_H = 40, 60     # rura stalowa 40x60 (szer. x wys.)
-TAB_T, TAB_L, TAB_IN = 5, 50, 40   # łapy pod drewno: grubość, długość, wysięg
-TABS_LONG, TABS_SHORT = 4, 2       # liczba łap na boku długim / krótkim
+BATTEN_W, BATTEN_H = 50, 30  # wspornik listew: łata 50x30 na płasko
+SLAT_W, SLAT_H = 48, 24     # listwy stelaża (łata 48x24 na płasko)
+SLAT_GAP_MAX = 40           # max odstęp między listwami
+SLAT_END_GAP = 2            # luz skrajnej listwy do czoła ramy
 
-FOOT_INSET = 450            # krawędź w nogach łóżka -> oś nogi (trapezu)
+FOOT_INSET = 450            # krawędź w nogach łóżka -> oś nogi
 HEAD_INSET = 200            # krawędź przy ścianie -> oś nogi
-LEG_TOP_W = 1250            # trapez: rozstaw skosów u góry (pod poprzeczką)
-LEG_BOT_W = 1000            # trapez: płoza na podłodze (szerzej = stabilniej)
+LEG_BOT_W = 1000            # rozstaw osi zewnętrznych słupków nogi (szerzej = stabilniej)
 
 # do rachunku stabilności (wartości ostrożne, czyli raczej lekkie)
 WOOD_KG_M3 = 500            # sosna ~500, dąb ~700
@@ -53,6 +60,10 @@ PLAT_T = 18                 # płyta platformy
 CASTOR_H = 50               # kółka (spód płyty nad podłogą)
 PLAT_CENTER_GAP = 25        # od osi łóżka do wewnętrznej krawędzi platformy
 
+# elementy, których nie ma w 4.blend (zostały usunięte ze sceny); True = dodaj
+ADD_LED = False             # pasek LED pod ramą drewnianą
+ADD_FLOOR = False           # podłoga
+ADD_CAMERA = False          # kamera "oczy" do sprawdzania widoczności nóg
 LED_INSET = 25              # pasek LED pod ramą, od zewnętrznej krawędzi
 EYE = 1600                  # wysokość oczu do analizy widoczności
 
@@ -61,17 +72,16 @@ MM = 0.001
 # ------------------------------------------------------------- wartości pochodne
 IW, IL = MATTRESS_W + FIT, MATTRESS_L + FIT          # wnętrze ramy drewnianej
 OW, OL = IW + 2 * BEAM, IL + 2 * BEAM                # wymiar zewnętrzny
+Z_TOP = Z_WOOD + BEAM                                # góra ramy drewnianej
+SLAT_BOT = Z_WOOD + TUBE_W                           # góra poprzeczek = spód listew
 SLAT_TOP = SLAT_BOT + SLAT_H
-Z_TOP = SLAT_TOP + MATTRESS_SINK                     # góra ramy drewnianej
-Z_WOOD = Z_TOP - BEAM                                # spód ramy drewnianej
-Z_TUBE = SLAT_BOT - TUBE_H                           # spód rur stalowych
-LEG_H = Z_TUBE                                       # wysokość trapezu
-GAP_W = TAB_T - 1                                    # szczelina stal-drewno (łapy)
-X_RAIL = IW / 2 - GAP_W - TUBE_W / 2                 # oś boków ramy stalowej
-Y_RAIL = IL / 2 - GAP_W - TUBE_W / 2                 # oś czół ramy stalowej
-IN_X = 2 * (X_RAIL - TUBE_W / 2)                     # długość rur między bokami
+LEG_H = Z_WOOD                                       # noga: od podłogi do spodu poprzeczki
 Y_FOOT = -OL / 2 + FOOT_INSET
 Y_HEAD = OL / 2 - HEAD_INSET
+# odcinki między czołami ramy a poprzeczkami (belka środkowa i wsporniki listew)
+SPANS = (("1_nogi", -IL / 2, Y_FOOT - TUBE_H / 2),
+         ("2_srodek", Y_FOOT + TUBE_H / 2, Y_HEAD - TUBE_H / 2),
+         ("3_wezglowie", Y_HEAD + TUBE_H / 2, IL / 2))
 
 
 # ---------------------------------------------------------------- pomocnicze
@@ -135,23 +145,13 @@ def box(name, center, size, mat, col):
     return obj_from_bm(name, bm, mat, col)
 
 
-def bar_xz_into(bm, p1, p2, inplane, depth, extend=0.0):
-    """Rura w płaszczyźnie XZ: `inplane` w płaszczyźnie trapezu, `depth` wzdłuż Y."""
-    p1, p2 = Vector(p1), Vector(p2)
-    z = (p2 - p1).normalized()
-    y = Vector((0, 1, 0))
-    x = y.cross(z)
-    rot = Matrix((x, y, z)).transposed()
-    box_into(bm, (p1 + p2) / 2, (inplane, depth, (p2 - p1).length + extend), rot)
-    return (p2 - p1).length
-
-
-def group(name, col):
+def group(name, col, parent=None):
     """Pusty obiekt-rodzic: klik w element zaznacza element, rodzic zbiera całą grupę."""
     e = bpy.data.objects.new(name, None)
     e.empty_display_type = "PLAIN_AXES"
     e.empty_display_size = 0.15
     col.objects.link(e)
+    e.parent = parent
     return e
 
 
@@ -168,18 +168,6 @@ def part(name, center, size, mat, col, parent=None, rot=None, label=None):
     ob.matrix_world = m
     ob["wymiar_mm"] = label or " x ".join(f"{v:.0f}" for v in size)
     return ob
-
-
-def bar_part(name, p1, p2, inplane, depth, mat, col, parent, extend=0.0):
-    """Rura w płaszczyźnie XZ jako osobny element; zwraca długość osiową (mm)."""
-    p1, p2 = Vector(p1), Vector(p2)
-    z = (p2 - p1).normalized()
-    y = Vector((0, 1, 0))
-    rot = Matrix((y.cross(z), y, z)).transposed()
-    length = (p2 - p1).length
-    part(name, (p1 + p2) / 2, (inplane, depth, length + extend), mat, col, parent, rot,
-         label=f"{inplane:.0f}x{depth:.0f}, dł. ok. {length + extend:.0f}")
-    return length
 
 
 def frame_beam(name, axis, sign, mat, col):
@@ -205,6 +193,12 @@ def frame_beam(name, axis, sign, mat, col):
     return obj_from_bm(name, bm, mat, col)
 
 
+def spaced(a, b, pitch_max):
+    """Punkty od a do b włącznie, w równych odstępach nie większych niż pitch_max."""
+    n = max(1, math.ceil((b - a) / pitch_max - 1e-9))
+    return [a + (b - a) * i / n for i in range(n + 1)]
+
+
 # ------------------------------------------------------------------- budowa
 scene = bpy.context.scene
 cube = bpy.data.objects.get("Cube")
@@ -228,8 +222,6 @@ plywood = material("Sklejka", (0.70, 0.55, 0.38), rough=0.7)
 plastic = material("SAMLA", (0.85, 0.90, 0.95), rough=0.15, alpha=0.35,
                    transmission=0.9)
 rubber = material("Kolka", (0.05, 0.05, 0.05), rough=0.8)
-led = material("LED", (1.0, 0.75, 0.45), emission=(1.0, 0.72, 0.42), strength=40.0)
-floor_m = material("Podloga", (0.45, 0.40, 0.35), rough=0.6)
 wall_m = material("Sciana", (0.80, 0.78, 0.74), rough=0.9)
 try:
     plastic.surface_render_method = "BLENDED"
@@ -251,81 +243,72 @@ for nm, axis, sign, length in (("Rama_bok_lewy", "Y", -1, OL), ("Rama_bok_prawy"
 cut += [("drewno", "90x90", OL, 2, "boki, końce 45°"),
         ("drewno", "90x90", OW, 2, "czoła, końce 45°")]
 
-# Rama stalowa (spawana z rury 40x60)
+# Rama stalowa: poprzeczki nóg + belka środkowa, wszystko z rury 40x60 na płasko
 g_steel = group("Rama_stalowa", bed)
-zc = Z_TUBE + TUBE_H / 2
-side_len = 2 * Y_RAIL + TUBE_W
-
-
-def tube(name, center, size, length):
-    part(name, center, size, steel, bed, g_steel,
-         label=f"{TUBE_W}x{TUBE_H}, dł. {length:.0f}")
-
-
-for s, side in ((-1, "lewy"), (1, "prawy")):
-    tube(f"Stal_bok_{side}", (s * X_RAIL, 0, zc), (TUBE_W, side_len, TUBE_H), side_len)
-for s, side in ((-1, "nogi"), (1, "wezglowie")):
-    tube(f"Stal_czolo_{side}", (0, s * Y_RAIL, zc), (IN_X, TUBE_W, TUBE_H), IN_X)
-cut += [("stal", "40x60", side_len, 2, "boki ramy stalowej"),
-        ("stal", "40x60", IN_X, 2, "czoła ramy stalowej")]
+z_flat = Z_WOOD + TUBE_W / 2
 for y, side in ((Y_FOOT, "nogi"), (Y_HEAD, "wezglowie")):
-    tube(f"Stal_poprzeczka_{side}", (0, y, zc), (IN_X, TUBE_W, TUBE_H), IN_X)
-cut.append(("stal", "40x60", IN_X, 2, "poprzeczki = góra trapezów nóg"))
-# belka środkowa w 3 odcinkach między czołami i poprzeczkami
-stops = [-Y_RAIL + TUBE_W / 2, Y_FOOT - TUBE_W / 2, Y_FOOT + TUBE_W / 2,
-         Y_HEAD - TUBE_W / 2, Y_HEAD + TUBE_W / 2, Y_RAIL - TUBE_W / 2]
-for i, (a, b) in enumerate(zip(stops[0::2], stops[1::2]), start=1):
-    tube(f"Stal_srodek_{i}", (0, (a + b) / 2, zc), (TUBE_W, b - a, TUBE_H), b - a)
-    cut.append(("stal", "40x60", b - a, 1, f"belka środkowa, odcinek {i}"))
-# łapy pod ramę drewnianą
-z_tab = Z_WOOD - TAB_T / 2
-tab_out = IW / 2 - GAP_W + TAB_IN / 2 + GAP_W / 2
-k = 0
-for s in (-1, 1):
-    for i in range(TABS_LONG):
-        k += 1
-        y = -IL / 2 + (i + 0.5) * IL / TABS_LONG
-        part(f"Lapa_{k:02d}", (s * tab_out, y, z_tab), (TAB_IN + GAP_W, TAB_L, TAB_T),
-             steel, bed, g_steel)
-    for i in range(TABS_SHORT):
-        k += 1
-        x = -IW / 2 + (i + 0.5) * IW / TABS_SHORT
-        part(f"Lapa_{k:02d}", (x, s * tab_out, z_tab), (TAB_L, TAB_IN + GAP_W, TAB_T),
-             steel, bed, g_steel)
-cut.append(("stal", f"blacha {TAB_T} mm", TAB_L, k,
-            f"łapy {TAB_L}x{TAB_IN + GAP_W}, pod spód drewna (wkręty w górę)"))
+    part(f"Stal_poprzeczka_{side}", (0, y, z_flat), (IW, TUBE_H, TUBE_W), steel, bed,
+         g_steel, label=f"{TUBE_W}x{TUBE_H} na płasko, dł. {IW}")
+cut.append(("stal", "40x60", IW, 2, "poprzeczki na płasko = góra nóg"))
+for i, (tag, a, b) in enumerate(SPANS, start=1):
+    part(f"Stal_srodek_{i}", (0, (a + b) / 2, z_flat), (TUBE_H, b - a, TUBE_W), steel,
+         bed, g_steel, label=f"{TUBE_W}x{TUBE_H} na płasko, dł. {b - a:.0f}")
+    cut.append(("stal", "40x60", b - a, 1, f"belka środkowa na płasko, odcinek {i}"))
 
-# Nogi: trapezy pod poprzeczkami (40 w płaszczyźnie, 60 w głąb);
-# górą trapezu jest poprzeczka ramy stalowej, skosy i słupki spawane do jej spodu
-leg_cut = {}
+# Uchwyty: blacha pod drewnem i końcem poprzeczki, na 4 połączeniach
+x_plate = IW / 2 + PLATE_ON_WOOD - PLATE_W / 2
 for y, nm in ((Y_FOOT, "nogi"), (Y_HEAD, "wezglowie")):
-    g_leg = group(f"Noga_stal_{nm}", bed)
-    g_leg.parent = g_steel
-    zb = TUBE_W / 2
-    bt, tp = LEG_BOT_W / 2, LEG_TOP_W / 2
-    leg_cut["płoza"] = bar_part(f"Noga_{nm}_ploza", (-bt, y, zb), (bt, y, zb),
-                                TUBE_W, TUBE_H, steel, bed, g_leg, extend=TUBE_W)
     for s, side in ((-1, "L"), (1, "P")):
-        leg_cut["skos"] = bar_part(f"Noga_{nm}_skos_{side}", (s * bt, y, zb),
-                                   (s * tp, y, LEG_H), TUBE_W, TUBE_H, steel, bed,
-                                   g_leg, extend=TUBE_W)
-        leg_cut["słupek"] = bar_part(f"Noga_{nm}_slupek_{side}", (s * bt / 3, y, TUBE_W),
-                                     (s * bt / 3, y, LEG_H), TUBE_W, TUBE_H, steel, bed,
-                                     g_leg)
-for key, n in (("płoza", 2), ("skos", 4), ("słupek", 4)):
-    cut.append(("stal", "40x60", leg_cut[key], n,
-                f"trapez: {key} (≈, docięcie na miarę), spaw do poprzeczki"))
+        part(f"Uchwyt_{nm}_{side}", (s * x_plate, y, Z_WOOD - PLATE_T / 2),
+             (PLATE_W, PLATE_L, PLATE_T), steel, bed, g_steel,
+             label=f"blacha {PLATE_W} x {PLATE_L} x {PLATE_T}")
+cut.append(("stal", f"blacha {PLATE_T} mm", PLATE_L, 4,
+            f"uchwyty {PLATE_W}x{PLATE_L}: wkręty w górę w drewno, spaw do poprzeczki"))
 
-# Stelaż (listwy) na ramie stalowej
+# Nogi: prostokątne ramki pod poprzeczkami (40 w płaszczyźnie, 60 w głąb), same cięcia 90°:
+# płoza na podłodze + 4 pionowe słupki w równych odstępach (zewnętrzne na końcach płozy),
+# słupki spawane do płozy i do spodu poprzeczki
+runner_len = LEG_BOT_W + TUBE_W
+post_len = LEG_H - TUBE_W
+for y, nm in ((Y_FOOT, "nogi"), (Y_HEAD, "wezglowie")):
+    g_leg = group(f"Noga_stal_{nm}", bed, g_steel)
+    part(f"Noga_{nm}_ploza", (0, y, TUBE_W / 2), (runner_len, TUBE_H, TUBE_W), steel, bed,
+         g_leg, label=f"{TUBE_W}x{TUBE_H}, dł. {runner_len}, cięcia 90°")
+    for s, side in ((-1, "L"), (1, "P")):
+        for frac, kind in ((1, "zew"), (1 / 3, "wew")):
+            part(f"Noga_{nm}_slupek_{kind}_{side}",
+                 (s * LEG_BOT_W / 2 * frac, y, TUBE_W + post_len / 2),
+                 (TUBE_W, TUBE_H, post_len), steel, bed, g_leg,
+                 label=f"{TUBE_W}x{TUBE_H}, dł. {post_len}, cięcia 90°")
+cut += [("stal", "40x60", runner_len, 2, "nogi: płozy"),
+        ("stal", "40x60", post_len, 8, "nogi: słupki (4 na nogę, co 1/3 płozy)")]
+
+# Stelaż: wsporniki listew przy bokach + listwy
 g_slats = group("Stelaz_listwy", bed)
+x_batten = IW / 2 - BATTEN_W / 2
+for s, side in ((-1, "L"), (1, "P")):
+    for tag, a, b in SPANS:
+        part(f"Wspornik_listew_{side}_{tag}", (s * x_batten, (a + b) / 2,
+                                               SLAT_BOT - BATTEN_H / 2),
+             (BATTEN_W, b - a, BATTEN_H), pine, bed, g_slats,
+             label=f"łata {BATTEN_W}x{BATTEN_H} na płasko, dł. {b - a:.0f}")
+for tag, a, b in SPANS:
+    cut.append(("drewno", f"{BATTEN_W}x{BATTEN_H}", b - a, 2,
+                f"wspornik listew ({tag}), przykręcony do boku"))
+
+# listwy: po jednej na środku każdej poprzeczki, skrajne przy czołach ramy,
+# pozostałe równo pomiędzy (odstęp <= SLAT_GAP_MAX)
 slat_len = IW - 10
-n_slats = math.ceil((IL + SLAT_GAP_MAX) / (SLAT_W + SLAT_GAP_MAX))
-gap = (IL - n_slats * SLAT_W) / (n_slats + 1)
-for i in range(n_slats):
-    y = -IL / 2 + gap + SLAT_W / 2 + i * (SLAT_W + gap)
+y_end = IL / 2 - SLAT_END_GAP - SLAT_W / 2
+pitch = SLAT_W + SLAT_GAP_MAX
+ys = (spaced(-y_end, Y_FOOT, pitch)[:-1] + spaced(Y_FOOT, Y_HEAD, pitch)
+      + spaced(Y_HEAD, y_end, pitch)[1:])
+for i, y in enumerate(ys):
     part(f"Listwa_{i + 1:02d}", (0, y, SLAT_BOT + SLAT_H / 2),
-         (slat_len, SLAT_W, SLAT_H), pine, bed, g_slats)
-cut.append(("drewno", f"{SLAT_H}x{SLAT_W}", slat_len, n_slats, "listwy stelaża"))
+         (slat_len, SLAT_W, SLAT_H), pine, bed, g_slats,
+         label=f"{slat_len} x {SLAT_W} x {SLAT_H}")
+cut.append(("drewno", f"{SLAT_W}x{SLAT_H}", slat_len, len(ys), "listwy stelaża"))
+gaps = [b - a - SLAT_W for a, b in zip(ys, ys[1:])]
 
 # Platformy z kółkami + SAMLA (dłuższy bok skrzynki wzdłuż łóżka)
 plat_d = BOX_W + 2 * BOX_GAP
@@ -360,26 +343,31 @@ bev = mat_ob.modifiers.new("Bevel", "BEVEL")
 bev.width, bev.segments = 0.03, 4
 
 # LED pod ramą drewnianą (obwód)
-bm = bmesh.new()
-z_led = Z_WOOD - 2
-for s in (-1, 1):
-    box_into(bm, (s * (OW / 2 - LED_INSET), 0, z_led), (10, OL - 2 * LED_INSET, 4))
-    box_into(bm, (0, s * (OL / 2 - LED_INSET), z_led), (OW - 2 * LED_INSET, 10, 4))
-obj_from_bm("LED_pasek", bm, led, bed)
+if ADD_LED:
+    led = material("LED", (1.0, 0.75, 0.45), emission=(1.0, 0.72, 0.42), strength=40.0)
+    bm = bmesh.new()
+    z_led = Z_WOOD - 2
+    for s in (-1, 1):
+        box_into(bm, (s * (OW / 2 - LED_INSET), 0, z_led), (10, OL - 2 * LED_INSET, 4))
+        box_into(bm, (0, s * (OL / 2 - LED_INSET), z_led), (OW - 2 * LED_INSET, 10, 4))
+    obj_from_bm("LED_pasek", bm, led, bed)
 
-# Pokój: podłoga i ściana za wezgłowiem
-box("Podloga", (0, 0, -5), (5000, 5000, 10), floor_m, room)
+# Pokój: ściana za wezgłowiem (i opcjonalnie podłoga)
+if ADD_FLOOR:
+    box("Podloga", (0, 0, -5), (5000, 5000, 10),
+        material("Podloga", (0.45, 0.40, 0.35), rough=0.6), room)
 box("Sciana", (0, OL / 2 + 15, 1300), (5000, 30, 2600), wall_m, room)
 
 # Kamera "oczy": 1,6 m nad podłogą, ok. 1,5 m od narożnika w nogach
-cam = bpy.data.objects.new("Kamera_oczy", bpy.data.cameras.new("Kamera_oczy"))
-room.objects.link(cam)
-eye = Vector(((OW / 2 + 1100) * MM, (-OL / 2 - 1100) * MM, EYE * MM))
-target = Vector((0, 0, Z_WOOD * MM))
-cam.location = eye
-cam.rotation_euler = (target - eye).to_track_quat("-Z", "Y").to_euler()
-cam.data.lens = 28
-scene.camera = cam
+if ADD_CAMERA:
+    cam = bpy.data.objects.new("Kamera_oczy", bpy.data.cameras.new("Kamera_oczy"))
+    room.objects.link(cam)
+    eye = Vector(((OW / 2 + 1100) * MM, (-OL / 2 - 1100) * MM, EYE * MM))
+    target = Vector((0, 0, Z_WOOD * MM))
+    cam.location = eye
+    cam.rotation_euler = (target - eye).to_track_quat("-Z", "Y").to_euler()
+    cam.data.lens = 28
+    scene.camera = cam
 
 # Światło sufitowe (miękkie)
 lamp = bpy.data.objects.new("Lampa_sufit", bpy.data.lights.new("Lampa_sufit", "AREA"))
@@ -397,13 +385,15 @@ def visible_from(inset, z):
 
 
 plat_inset = OW / 2 - (PLAT_CENTER_GAP + plat_d)
+box_top = CASTOR_H + PLAT_T + BOX_H
 print(f"Wymiar zewnętrzny: {OW} x {OL} mm; rama drewniana {Z_WOOD}-{Z_TOP} mm, "
-      f"listwy {SLAT_BOT}-{SLAT_TOP}, góra materaca {SLAT_TOP + MATTRESS_H} mm")
-print(f"Rama stalowa {Z_TUBE}-{SLAT_BOT} mm; nogi {LEG_H} mm; "
+      f"listwy {SLAT_BOT}-{SLAT_TOP}, góra materaca {SLAT_TOP + MATTRESS_H} mm "
+      f"(materac schowany w ramie na {Z_TOP - SLAT_TOP} mm)")
+print(f"Poprzeczki i belka środkowa {Z_WOOD}-{SLAT_BOT} mm; nogi {LEG_H} mm; "
       f"miejsce na platformę wzdłuż {y_hi - y_lo:.0f} mm (potrzeba {plat_l})")
+print(f"Listwy: {len(ys)} szt., odstępy {min(gaps):.1f}-{max(gaps):.1f} mm")
 print(f"Platforma {plat_d} x {plat_l}, cofnięta {plat_inset:.0f} mm od boku; "
-      f"góra skrzynki {CASTOR_H + PLAT_T + BOX_H} mm, zapas pod listwami "
-      f"{SLAT_BOT - (CASTOR_H + PLAT_T + BOX_H)} mm")
+      f"góra skrzynki {box_top} mm, zapas pod listwami {SLAT_BOT - box_top} mm")
 print("Widoczne od odległości [mm od krawędzi]: "
       f"płoza z boku {visible_from((OW - LEG_BOT_W) / 2, TUBE_W):.0f}, "
       f"płoza od nóg {visible_from(FOOT_INSET - TUBE_H / 2, TUBE_W):.0f}, "
