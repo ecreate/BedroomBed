@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 6c9f9da9-cad5-4a26-9dc1-23f9cd3e8b5a
-  modified: 2026-12-17T17:42:16.475Z
+  modified: 2026-12-17T18:21:28.932Z
 ---
 
 Requirements given by the user on 2026-12-16:
@@ -25,7 +25,10 @@ Current state (2026-12-16, merged into main at 1a13b08 and pushed; branch model-
 
 v4 (2026-12-17, the user edited 3.blend by hand and Claude finished it there; scripts/build_bed.py is now OUT OF DATE, and 3.blend is the source of truth; on 2026-12-17 the user also confirmed that the legs stay off-centre, 450 mm from the foot edge and 200 mm from the head/wall edge): the steel side and end rails were removed. Wood frame bottom is at 326 mm. The cross tubes lie flat (60 deep × 40 high, 1405 long, between the wood sides, bottom flush with the wood). At each of the 4 cross-tube/wood joints there is a 100×140×5 plate (Uchwyt_*) under the wood and the tube end. Slat support battens 30×20 run along the inner face of each wood side, in 3 pieces per side (329 / 1476 / 79). The middle beam now runs only between the cross tubes (1476), plus a 79 mm stub to the head rail.
 
-Next session (the user said "continue tomorrow"): ask the user to start the MCP server in Blender, open the latest .blend (3.blend), then go through the open points.
+v6 (2026-12-17, file 4.blend; this REPLACES v5): the user went back to slats lying ON the cross tubes. Slat bottom is at 366, level with the top of the cross tubes. The middle beam is 3 flat pieces (60 wide × 40 high) whose top is level with the cross tubes at 366. Battens 50×30 sit at 336–366, inside the wood, running from the end rails to the cross-tube faces (329 / 1476 / 79). Slats: 24 pcs of 48×24, one of them centred on each cross tube, gaps 35–37 mm. Mattress 390–690. Platforms are back on 50 mm castors (SAMLA top 348, 18 mm below the slats). Below is the superseded v5:
+v5 (2026-12-17): the slat top is flush with the top of the flat cross tubes (366 mm), so the mattress also rests on the cross tubes. The user chose to keep the cross tubes flat even though the battens then hang 14 mm below the wood. Slats: 22 pcs of Hornbach Konsta spruce batten 48×24, 1395 long, gaps 30–37 mm, with the cross tubes counted as slats in the spacing. Battens: Hornbach Latte S10 50×30 laid flat, top 342, cut short at the joint plates (289 / 1396 / 39 per side). Middle beam: 3 pieces (329 / 1476 / 79), top 342. Mattress 30 cm: 366–666. The platforms were lowered 20 mm (castors 30 mm, platform 30–48, SAMLA 48–328), which leaves 14 mm below the slats.
+
+Next session (the user said "continue tomorrow"): ask the user to start the MCP server in Blender, open the latest .blend (4.blend as of 2026-12-17; the user saves each new variant as the next numbered file, and 3.blend holds the rejected v5), then go through the open points.
 
 Open points: the last middle-beam piece is only 46 mm (move the head cross tube 4–5 cm, or set it against the end rail; the user has not chosen); LED colour not chosen; the new references docs/image7.avif and docs/image21.avif have not been viewed yet.
 
