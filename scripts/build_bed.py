@@ -11,12 +11,15 @@ Konstrukcja (wersja 6, 4.blend):
 - rama zewnętrzna: lite belki drewniane 90x90, łączone na ucios 45°,
 - 2 nogi-ramki z rury 40x60 (40 w płaszczyźnie nogi, 60 w głąb): płoza + 4 pionowe
   słupki, same cięcia pod 90°; osadzone asymetrycznie: 450 mm od krawędzi w nogach,
-  200 mm od krawędzi przy ścianie,
+  220 mm od krawędzi przy ścianie,
 - górą nogi jest poprzeczka 40x60 leżąca NA PŁASKO (60 w głąb, 40 wysokości),
   wpuszczona między boki drewna; jej spód jest równo ze spodem drewna,
 - na każdym z 4 połączeń poprzeczka/bok drewna: blacha 100x140x5 pod spodem
-  (wkręty w górę w drewno, spaw do poprzeczki),
-- belka środkowa w 3 odcinkach z rury 40x60 na płasko, równo z poprzeczkami,
+  (wkręty w górę w drewno, spaw do poprzeczki), a po obu stronach poprzeczki kątowniki
+  100x100x5 szer. 40 (spaw do poprzeczki, wkręty poziomo w bok drewna; razem 8),
+- belka środkowa w 3 odcinkach z rury 40x60 na płasko, równo z poprzeczkami; odcinek
+  między nogami przykręcany do poprzeczek przez 2 kątowniki na każdym końcu
+  (przyspawane do belki), dzięki czemu nogi i belka rozbierają się na osobne części,
 - wsporniki listew: łata 50x30 na płasko, przykręcona do wewnętrznego lica boków,
   góra równo z górą poprzeczek; 3 odcinki na bok (przerwane poprzeczkami),
 - stelaż: listwy 48x24 leżą na wspornikach, belce środkowej i NA poprzeczkach
@@ -45,7 +48,9 @@ SLAT_GAP_MAX = 40           # max odstęp między listwami
 SLAT_END_GAP = 2            # luz skrajnej listwy do czoła ramy
 
 FOOT_INSET = 450            # krawędź w nogach łóżka -> oś nogi
-HEAD_INSET = 200            # krawędź przy ścianie -> oś nogi
+HEAD_INSET = 220            # krawędź przy ścianie -> oś nogi (220: kątownik 100 mieści się do czoła)
+ANGLE_L, ANGLE_H, ANGLE_T = 100, 40, 5   # kątownik poprzeczka/bok: ramię, szerokość, grubość
+ANGLE_S = 50                # ramię małego kątownika (belka środkowa / czoło ramy)
 LEG_BOT_W = 1000            # rozstaw osi zewnętrznych słupków nogi (szerzej = stabilniej)
 
 # do rachunku stabilności (wartości ostrożne, czyli raczej lekkie)
@@ -253,7 +258,8 @@ cut.append(("stal", "40x60", IW, 2, "poprzeczki na płasko = góra nóg"))
 for i, (tag, a, b) in enumerate(SPANS, start=1):
     part(f"Stal_srodek_{i}", (0, (a + b) / 2, z_flat), (TUBE_H, b - a, TUBE_W), steel,
          bed, g_steel, label=f"{TUBE_W}x{TUBE_H} na płasko, dł. {b - a:.0f}")
-    cut.append(("stal", "40x60", b - a, 1, f"belka środkowa na płasko, odcinek {i}"))
+    how = "przykręcany kątownikami do poprzeczek" if tag == "2_srodek" else "spawany"
+    cut.append(("stal", "40x60", b - a, 1, f"belka środkowa na płasko, odcinek {i} ({how})"))
 
 # Uchwyty: blacha pod drewnem i końcem poprzeczki, na 4 połączeniach
 x_plate = IW / 2 + PLATE_ON_WOOD - PLATE_W / 2
@@ -264,6 +270,46 @@ for y, nm in ((Y_FOOT, "nogi"), (Y_HEAD, "wezglowie")):
              label=f"blacha {PLATE_W} x {PLATE_L} x {PLATE_T}")
 cut.append(("stal", f"blacha {PLATE_T} mm", PLATE_L, 4,
             f"uchwyty {PLATE_W}x{PLATE_L}: wkręty w górę w drewno, spaw do poprzeczki"))
+
+def angle_bracket(name, xc, yc, dx, dy, note, arm=ANGLE_L):
+    """Kątownik stojący (L w rzucie z góry), narożnik wewnętrzny w (xc, yc);
+    ramię X idzie w stronę dx, ramię Y w stronę dy, wysokość od Z_WOOD."""
+    bm = bmesh.new()
+    zc = Z_WOOD + ANGLE_H / 2
+    box_into(bm, (xc + dx * arm / 2, yc + dy * ANGLE_T / 2, zc), (arm, ANGLE_T, ANGLE_H))
+    box_into(bm, (xc + dx * ANGLE_T / 2, yc + dy * (ANGLE_T + arm) / 2, zc),
+             (ANGLE_T, arm - ANGLE_T, ANGLE_H))
+    ob = obj_from_bm(name, bm, steel, bed)
+    ob.parent = g_steel
+    ob["wymiar_mm"] = f"kątownik {arm}x{arm}x{ANGLE_T}, szer. {ANGLE_H}: {note}"
+
+
+# Kątowniki poprzeczka/rama: po obu stronach każdej poprzeczki (zew = ku czołu ramy,
+# wew = ku środkowi); jedno ramię spawane do boku poprzeczki, drugie przykręcone
+# (2 wkręty) do wewnętrznego lica boku drewna
+for y, d, nm in ((Y_FOOT, -1, "nogi_zew"), (Y_FOOT, 1, "nogi_wew"),
+                 (Y_HEAD, -1, "wezglowie_wew"), (Y_HEAD, 1, "wezglowie_zew")):
+    for s, side in ((-1, "L"), (1, "P")):
+        angle_bracket(f"Katownik_{nm}_{side}", s * IW / 2, y + d * TUBE_H / 2, -s, d,
+                      "spaw do poprzeczki, 2 wkręty w bok ramy")
+# Kątowniki belki środkowej: Stal_srodek_2 jest przykręcana do poprzeczek (nie spawana);
+# na każdym końcu 2 kątowniki przyspawane do jej boków, drugim ramieniem przykręcone
+# śrubami do boku poprzeczki
+for y, d, nm in ((Y_FOOT, 1, "nogi"), (Y_HEAD, -1, "wezglowie")):
+    for s, side in ((-1, "L"), (1, "P")):
+        angle_bracket(f"Katownik_srodek_{nm}_{side}", s * TUBE_H / 2, y + d * TUBE_H / 2,
+                      s, d, "spaw do belki środkowej, 2 śruby w bok poprzeczki")
+# Małe kątowniki: krótkie odcinki belki środkowej (spawane do nóg) przykręcone drugim
+# końcem do wewnętrznego lica czoła ramy drewnianej, po 2 na koniec
+for d, nm in ((-1, "nogi"), (1, "wezglowie")):
+    for s, side in ((-1, "L"), (1, "P")):
+        angle_bracket(f"Katownik_czolo_{nm}_{side}", s * TUBE_H / 2, d * IL / 2, s, -d,
+                      "spaw do belki środkowej, 2 wkręty w czoło ramy", arm=ANGLE_S)
+cut += [("stal", f"płaskownik {ANGLE_H}x{ANGLE_T}", 2 * ANGLE_L, 12,
+         f"kątowniki {ANGLE_L}x{ANGLE_L} (zgięty płaskownik lub odcinek kątownika): "
+         "8 poprzeczka/rama + 4 belka środkowa/poprzeczki"),
+        ("stal", f"płaskownik {ANGLE_H}x{ANGLE_T}", 2 * ANGLE_S, 4,
+         f"kątowniki {ANGLE_S}x{ANGLE_S}: krótkie odcinki belki środkowej / czoła ramy")]
 
 # Nogi: prostokątne ramki pod poprzeczkami (40 w płaszczyźnie, 60 w głąb), same cięcia 90°:
 # płoza na podłodze + 4 pionowe słupki w równych odstępach (zewnętrzne na końcach płozy),
@@ -283,26 +329,66 @@ for y, nm in ((Y_FOOT, "nogi"), (Y_HEAD, "wezglowie")):
 cut += [("stal", "40x60", runner_len, 2, "nogi: płozy"),
         ("stal", "40x60", post_len, 8, "nogi: słupki (4 na nogę, co 1/3 płozy)")]
 
-# Stelaż: wsporniki listew przy bokach + listwy
+# Stelaż: wsporniki listew przy bokach + listwy.
+# Każdy koniec przy poprzeczce zaczyna się za kątownikiem (ANGLE_T od poprzeczki) i ma od
+# strony drewna wpust ANGLE_T głęboki na długości ramienia kątownika.
 g_slats = group("Stelaz_listwy", bed)
-x_batten = IW / 2 - BATTEN_W / 2
+z_bat = SLAT_BOT - BATTEN_H / 2
+notch_len = ANGLE_L - ANGLE_T
 for s, side in ((-1, "L"), (1, "P")):
     for tag, a, b in SPANS:
-        part(f"Wspornik_listew_{side}_{tag}", (s * x_batten, (a + b) / 2,
-                                               SLAT_BOT - BATTEN_H / 2),
-             (BATTEN_W, b - a, BATTEN_H), pine, bed, g_slats,
-             label=f"łata {BATTEN_W}x{BATTEN_H} na płasko, dł. {b - a:.0f}")
-for tag, a, b in SPANS:
-    cut.append(("drewno", f"{BATTEN_W}x{BATTEN_H}", b - a, 2,
-                f"wspornik listew ({tag}), przykręcony do boku"))
+        notches = []
+        if tag != "1_nogi":          # koniec od strony a styka się z poprzeczką
+            a += ANGLE_T
+            notches.append((a, min(b, a + notch_len)))
+        if tag != "3_wezglowie":     # koniec od strony b styka się z poprzeczką
+            b -= ANGLE_T
+            notches.append((max(a, b - notch_len), b))
+        yc = (a + b) / 2
+        bm = bmesh.new()
+        cuts = sorted({a, b, *[p for n in notches for p in n]})
+        for p, q in zip(cuts, cuts[1:]):
+            if q - p < 0.1:
+                continue
+            notched = any(n0 <= p and q <= n1 for n0, n1 in notches)
+            w = BATTEN_W - ANGLE_T if notched else BATTEN_W
+            x_off = -s * ANGLE_T / 2 if notched else 0   # wpust od strony drewna
+            box_into(bm, (x_off, (p + q) / 2 - yc, 0), (w, q - p, BATTEN_H))
+        ob = obj_from_bm(f"Wspornik_listew_{side}_{tag}", bm, pine, bed)
+        ob.parent = g_slats
+        ob.matrix_world = Matrix.Translation(
+            Vector((s * (IW / 2 - BATTEN_W / 2), yc, z_bat)) * MM)
+        n_lens = sorted({round(n1 - n0) for n0, n1 in notches})
+        note = (f", wpust {ANGLE_T} mm na {len(notches)} końc"
+                f"{'ach' if len(notches) > 1 else 'u'}, dł. {'/'.join(map(str, n_lens))}")
+        ob["wymiar_mm"] = f"łata {BATTEN_W}x{BATTEN_H} na płasko, dł. {b - a:.0f}{note}"
+        if side == "L":
+            cut.append(("drewno", f"{BATTEN_W}x{BATTEN_H}", b - a, 2,
+                        f"wspornik listew ({tag}), przykręcony do boku{note}"))
 
-# listwy: po jednej na środku każdej poprzeczki, skrajne przy czołach ramy,
-# pozostałe równo pomiędzy (odstęp <= SLAT_GAP_MAX)
+# listwy: po jednej na środku każdej poprzeczki, pomiędzy poprzeczkami równo
+# (odstęp <= SLAT_GAP_MAX); w strefach przy czołach ten sam rozstaw idzie dalej od
+# poprzeczki, a jeśli przy czole zostałaby za duża szczelina, skrajna listwa staje
+# przy czole i strefa dzieli się równo
 slat_len = IW - 10
 y_end = IL / 2 - SLAT_END_GAP - SLAT_W / 2
 pitch = SLAT_W + SLAT_GAP_MAX
-ys = (spaced(-y_end, Y_FOOT, pitch)[:-1] + spaced(Y_FOOT, Y_HEAD, pitch)
-      + spaced(Y_HEAD, y_end, pitch)[1:])
+mid = spaced(Y_FOOT, Y_HEAD, pitch)
+pitch_mid = mid[1] - mid[0]
+
+
+def end_zone(y0, d):
+    pts, k = [], 1
+    while d * (y0 + d * k * pitch_mid) <= y_end + 1e-6:
+        pts.append(y0 + d * k * pitch_mid)
+        k += 1
+    last_edge = (pts[-1] if pts else y0) + d * SLAT_W / 2
+    if IL / 2 - d * last_edge > SLAT_GAP_MAX:
+        pts = spaced(y0, d * y_end, pitch)[1:] if d > 0 else spaced(-y_end, y0, pitch)[:-1]
+    return sorted(pts)
+
+
+ys = end_zone(Y_FOOT, -1) + mid + end_zone(Y_HEAD, 1)
 for i, y in enumerate(ys):
     part(f"Listwa_{i + 1:02d}", (0, y, SLAT_BOT + SLAT_H / 2),
          (slat_len, SLAT_W, SLAT_H), pine, bed, g_slats,
