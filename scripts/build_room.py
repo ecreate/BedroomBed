@@ -457,7 +457,7 @@ box("Atlas_siedzisko", c - 160, c + 160, 640, 960, 430, 510, seat_m, g_at)
 # Pies: kremowy szpic miniaturowy siedzący na materacu (stylizowany, z elipsoid).
 # Osobna kolekcja "Pies"; położenie w układzie łóżka (mm), patrzy w stronę nóg łóżka i drzwi.
 DOG_XY = (300, -450)    # na materacu: w prawo od osi, w stronę nóg
-DOG_Z = 690             # góra materaca
+DOG_Z = 688             # góra materaca
 DOG_YAW = 205           # stopnie; 180 = przodem do nóg łóżka
 
 dcol = bpy.data.collections.get("Pies")

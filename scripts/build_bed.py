@@ -28,7 +28,9 @@ Konstrukcja (wersja 6, 4.blend):
   góra równo z górą poprzeczek; 3 odcinki na bok (przerwane poprzeczkami),
 - stelaż: listwy 48x24 leżą na wspornikach, belce środkowej i NA poprzeczkach
   (na środku każdej poprzeczki jest listwa), materac 30 cm wpuszczony w ramę,
-- 2 platformy na kółkach po 2 skrzynki SAMLA, wysuwane na boki.
+- 2 platformy w poprzek łóżka (przy nogach i przy wezgłowiu), na każdej 2 skrzynki SAMLA
+  obok siebie; kółka z boku płyty (nie pod nią), więc płyta jest tuż nad podłogą,
+  a całe łóżko o tyle niżej; platformy wysuwane na boki.
 """
 import math
 
@@ -40,7 +42,6 @@ from mathutils import Matrix, Vector
 MATTRESS_W, MATTRESS_L, MATTRESS_H = 1400, 2000, 300
 FIT = 10                    # luz na materac (łącznie na szerokości i długości; ok. 5 mm na stronę pod prześcieradło)
 BEAM = 90                   # lita belka ramy 90x90
-Z_WOOD = 326                # spód ramy drewnianej = spód poprzeczek nóg
 
 TUBE_W, TUBE_H = 40, 60     # rura stalowa 40x60 (wąski x szeroki bok)
 PLATE_W, PLATE_L, PLATE_T = 100, 140, 5   # blacha uchwytu: w poprzek, wzdłuż, grubość
@@ -64,11 +65,16 @@ STEEL_KG_M = 3.0            # rura 40x60x2 mm
 MATTRESS_KG = 20
 
 BOX_D, BOX_W, BOX_H = 560, 390, 280   # IKEA SAMLA 45 l
-BOXES_PER_PLATFORM = 2      # skrzynki dłuższym bokiem wzdłuż łóżka
+BOXES_PER_PLATFORM = 2      # skrzynki obok siebie w poprzek łóżka, dłuższym bokiem wzdłuż łóżka
 BOX_GAP = 10
 PLAT_T = 18                 # płyta platformy
-CASTOR_H = 50               # kółka (spód płyty nad podłogą)
-PLAT_CENTER_GAP = 25        # od osi łóżka do wewnętrznej krawędzi platformy
+CASTOR_D, CASTOR_T = 50, 20 # kółko: średnica, szerokość
+PLAT_Z = CASTOR_D // 2 - PLAT_T // 2  # spód płyty: oś kółka (z boku płyty) w połowie grubości płyty (16)
+CASTOR_GAP = 5              # od krawędzi płyty do kółka (mocowanie)
+PLAT_PAIR_GAP = 10          # między kółkami sąsiednich platform
+BOX_PASS = 10               # zapas nad skrzynką przy wysuwaniu pod belką boczną ramy
+Z_WOOD = PLAT_Z + PLAT_T + BOX_H + BOX_PASS   # spód ramy = spód poprzeczek nóg (324)
+PLAT_CENTER_GAP = 25        # od osi łóżka do strefy skrzynki (pod belką środkową bez skrzynek)
 
 # elementy, których nie ma w 4.blend (zostały usunięte ze sceny); True = dodaj
 ADD_LED = False             # pasek LED pod ramą drewnianą
@@ -441,29 +447,33 @@ for i, y in enumerate(ys):
 cut.append(("drewno", f"{SLAT_W}x{SLAT_H}", slat_len, len(ys), "listwy stelaża"))
 gaps = [b - a - SLAT_W for a, b in zip(ys, ys[1:])]
 
-# Platformy z kółkami + SAMLA (dłuższy bok skrzynki wzdłuż łóżka)
-plat_d = BOX_W + 2 * BOX_GAP
-plat_l = BOXES_PER_PLATFORM * BOX_D + (BOXES_PER_PLATFORM + 1) * BOX_GAP
+# Platformy z kółkami + SAMLA: 2 platformy w poprzek łóżka (przy nogach i przy wezgłowiu),
+# na każdej 2 skrzynki obok siebie (dłuższy bok wzdłuż łóżka), wolny pas pod belką środkową.
+# Kółka są z boku płyty (oś wzdłuż łóżka, toczą się na boki), więc płyta leży tuż nad podłogą.
+plat_w = 2 * (PLAT_CENTER_GAP + BOX_GAP + BOX_W + BOX_GAP)     # w poprzek łóżka
+plat_d = BOX_D + 2 * BOX_GAP                                   # wzdłuż łóżka
+wheel_zone = CASTOR_GAP + CASTOR_T                             # kółka po obu stronach płyty
+plat_need = BOXES_PER_PLATFORM * (plat_d + 2 * wheel_zone) + PLAT_PAIR_GAP
 y_lo = Y_FOOT + TUBE_H / 2
 y_hi = Y_HEAD - TUBE_H / 2
 y_plat = (y_lo + y_hi) / 2
-for s, nm in ((-1, "lewa"), (1, "prawa")):
-    x_plat = s * (PLAT_CENTER_GAP + plat_d / 2)
-    box(f"Platforma_{nm}", (x_plat, y_plat, CASTOR_H + PLAT_T / 2),
-        (plat_d, plat_l, PLAT_T), plywood, bed)
+pitch = plat_d + 2 * wheel_zone + PLAT_PAIR_GAP
+x_box = PLAT_CENTER_GAP + BOX_GAP + BOX_W / 2
+for s, nm in ((-1, "nogi"), (1, "wezglowie")):
+    yp = y_plat + s * pitch / 2
+    box(f"Platforma_{nm}", (0, yp, PLAT_Z + PLAT_T / 2), (plat_w, plat_d, PLAT_T), plywood, bed)
     bm = bmesh.new()
     for cx in (-1, 1):
         for cy in (-1, 1):
-            c = (x_plat + cx * (plat_d / 2 - 40), y_plat + cy * (plat_l / 2 - 40))
+            c = (cx * (plat_w / 2 - 60), yp + cy * (plat_d / 2 + CASTOR_GAP + CASTOR_T / 2))
             bmesh.ops.create_cone(
-                bm, cap_ends=True, segments=16, radius1=CASTOR_H / 2 * MM,
-                radius2=CASTOR_H / 2 * MM, depth=20 * MM,
-                matrix=Matrix.Translation((c[0] * MM, c[1] * MM, CASTOR_H / 2 * MM))
+                bm, cap_ends=True, segments=16, radius1=CASTOR_D / 2 * MM,
+                radius2=CASTOR_D / 2 * MM, depth=CASTOR_T * MM,
+                matrix=Matrix.Translation((c[0] * MM, c[1] * MM, CASTOR_D / 2 * MM))
                 @ Matrix.Rotation(math.radians(90), 4, "X"))
     obj_from_bm(f"Kolka_{nm}", bm, rubber, bed)
-    for i in range(BOXES_PER_PLATFORM):
-        y = y_plat - plat_l / 2 + BOX_GAP + BOX_D / 2 + i * (BOX_D + BOX_GAP)
-        ob = box(f"SAMLA_{nm}_{i + 1}", (x_plat, y, CASTOR_H + PLAT_T + BOX_H / 2),
+    for i, side in enumerate((-1, 1)):
+        ob = box(f"SAMLA_{nm}_{i + 1}", (side * x_box, yp, PLAT_Z + PLAT_T + BOX_H / 2),
                  (BOX_W, BOX_D, BOX_H), plastic, bed)
         ob.modifiers.new("Bevel", "BEVEL").width = 0.012
 
@@ -515,8 +525,8 @@ def visible_from(inset, z):
     return (EYE - Z_WOOD) * inset / (Z_WOOD - z)
 
 
-plat_inset = OW / 2 - (PLAT_CENTER_GAP + plat_d)
-box_top = CASTOR_H + PLAT_T + BOX_H
+plat_inset = OW / 2 - plat_w / 2
+box_top = PLAT_Z + PLAT_T + BOX_H
 print(f"Wymiar zewnętrzny: {OW} x {OL} mm; rama drewniana {Z_WOOD}-{Z_TOP} mm, "
       f"listwy {SLAT_BOT}-{SLAT_TOP}, góra materaca {SLAT_TOP + MATTRESS_H} mm "
       f"(materac schowany w ramie na {Z_TOP - SLAT_TOP} mm)")
@@ -524,14 +534,15 @@ if HEAD_EXTRA:
     print(f"Wezgłowie: {1 + HEAD_EXTRA} belek, góra {Z_HEAD_TOP} mm, "
           f"{Z_HEAD_TOP - (SLAT_TOP + MATTRESS_H)} mm nad materacem")
 print(f"Poprzeczki i belka środkowa {Z_WOOD}-{SLAT_BOT} mm; nogi {LEG_H} mm; "
-      f"miejsce na platformę wzdłuż {y_hi - y_lo:.0f} mm (potrzeba {plat_l})")
+      f"miejsce na platformę wzdłuż {y_hi - y_lo:.0f} mm (potrzeba {plat_need} z kółkami)")
 print(f"Listwy: {len(ys)} szt., odstępy {min(gaps):.1f}-{max(gaps):.1f} mm")
-print(f"Platforma {plat_d} x {plat_l}, cofnięta {plat_inset:.0f} mm od boku; "
-      f"góra skrzynki {box_top} mm, zapas pod listwami {SLAT_BOT - box_top} mm")
+print(f"Platforma {plat_w} x {plat_d} (w poprzek), cofnięta {plat_inset:.0f} mm od boku; "
+      f"góra skrzynki {box_top} mm, zapas pod listwami {SLAT_BOT - box_top} mm, "
+      f"pod belką boczną przy wysuwaniu {Z_WOOD - box_top} mm")
 print("Widoczne od odległości [mm od krawędzi]: "
       f"płoza z boku {visible_from((OW - LEG_BOT_W) / 2, TUBE_W):.0f}, "
       f"płoza od nóg {visible_from(FOOT_INSET - TUBE_H / 2, TUBE_W):.0f}, "
-      f"platforma z boku {visible_from(plat_inset, CASTOR_H + PLAT_T):.0f}")
+      f"platforma z boku {visible_from(plat_inset, PLAT_Z + PLAT_T):.0f}")
 
 # Stabilność: masa łóżka (bez skrzynek, stoją na podłodze) vs ciężar na krawędzi.
 wood_m3 = sum(q * L * (int(p.split("x")[0]) * int(p.split("x")[1])) * 1e-9
