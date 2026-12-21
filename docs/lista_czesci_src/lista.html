@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Łóżko lewitujące 140×200 – lista części</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; color: #1d1d1f; line-height: 1.38; margin: 0; }
+  h1 { font-size: 19pt; margin: 0 0 2pt; }
+  .sub { color: #555; margin: 0 0 10pt; }
+  h2 { font-size: 12.5pt; margin: 14pt 0 5pt; padding-bottom: 2pt; border-bottom: 1.5pt solid #1d1d1f; break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 9pt 0 3pt; break-after: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 3pt 0 6pt; break-inside: avoid; }
+  th, td { text-align: left; padding: 3pt 6pt; border-bottom: 0.6pt solid #c9c9cc; vertical-align: top; }
+  th { background: #efeff1; font-weight: 600; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  td.ck { width: 16pt; }
+  .box { display: inline-block; width: 9pt; height: 9pt; border: 0.9pt solid #333; }
+  .key { display: flex; gap: 14pt; margin: 4pt 0 0; font-size: 9pt; flex-wrap: wrap; }
+  .sw { display: inline-block; width: 10pt; height: 10pt; vertical-align: -1pt; margin-right: 4pt; border-radius: 2pt; }
+  figure { margin: 6pt 0 0; break-inside: avoid; }
+  .fig { break-inside: avoid; margin: 2pt 0 4pt; }
+  figure img { width: 100%; border: 0.6pt solid #c9c9cc; border-radius: 4pt; }
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin: 6pt 0 2pt; }
+  .summary div { border: 0.6pt solid #c9c9cc; border-radius: 4pt; padding: 5pt 7pt; }
+  .summary b { display: block; font-size: 13pt; }
+  .summary span { color: #555; font-size: 8.5pt; }
+  .note { background: #fff6e5; border-left: 3pt solid #d98a1e; padding: 5pt 8pt; margin: 6pt 0; break-inside: avoid; }
+  ol, ul { margin: 3pt 0 6pt; padding-left: 16pt; }
+  li { margin: 1.5pt 0; }
+  .small { font-size: 8.5pt; color: #555; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>Łóżko lewitujące 140×200 – lista części</h1>
+<p class="sub">Stan projektu: plik 7.blend i skrypt build_bed.py, 21.12.2026. Wszystkie wymiary w milimetrach.</p>
+
+<div class="summary">
+  <div><b>1590 × 2190</b><span>wymiar zewnętrzny ramy</span></div>
+  <div><b>688</b><span>wierzch materaca nad podłogą</span></div>
+  <div><b>324</b><span>spód ramy (szczelina „lewitowania”)</span></div>
+  <div><b>≈ 8,5 m</b><span>rury 40×60 łącznie</span></div>
+</div>
+
+<figure>
+  <img src="stal.png" alt="Rama stalowa">
+  <div class="key">
+    <span><i class="sw" style="background:#55555a"></i>2 spawane zespoły nóg (przy stopach z przodu, przy wezgłowiu z tyłu)</span>
+    <span><i class="sw" style="background:#b8642a"></i>belka środkowa – osobna, przykręcana</span>
+    <span><i class="sw" style="background:#3f6fb5"></i>kątowniki narożne – luzem, tylko wkręty w drewno</span>
+  </div>
+</figure>
+
+<h2>Kolejność budowy</h2>
+<ol>
+  <li><b>Nogi:</b> zespawaj obie nogi na płaskim stole: płoza + 3 słupki + poprzeczka 1410 + odcinek belki środkowej (330 przy stopach, 200 przy wezgłowiu). Sprawdź kąty 90° i przekątne. Blachy 100×140 przyspawaj pod końcami poprzeczek.</li>
+  <li><b>Belka środkowa:</b> przyspawaj po 2 kątowniki 50 na końcach belki 1360, ustaw obie nogi w odstępie (osie 1420), przymierz belkę i wywierć otwory na śruby M8. Skręć stelaż i sprawdź przekątne.</li>
+  <li><b>Kątowniki 100 przy poprzeczkach</b> przyspawaj na końcach poprzeczek (zewnętrzna ścianka kątownika równo z końcem poprzeczki) – będą przylegać do boków drewna. Kątowniki 50 na końcach odcinków 330/200 – do czół ramy.</li>
+  <li><b>Rama drewniana 90×90</b> wokół gotowego stelaża: wnętrze 1410 × 2010, ucios 45°, kątowniki narożne 100. Przykręć kątowniki i blachy do drewna.</li>
+  <li><b>Stelaż:</b> wsporniki 50×30 z wpustami, potem listwy 48×24.</li>
+  <li><b>Wezgłowie:</b> 4 belki 90×90 × 1590 warstwami na czole przy wezgłowiu (klej + wkręty).</li>
+</ol>
+
+<h2 class="pb">Rzuty łóżka</h2>
+<p class="small">Wymiary w mm. Rysunki w skali, ale do cięcia używaj liczb, nie mierz linijką na wydruku.</p>
+<h3>Od strony stóp</h3>
+<div class="fig">{{A1}}</div>
+<h3>Z prawego boku (wezgłowie po prawej)</h3>
+<div class="fig">{{A2}}</div>
+<h3>Z góry (bez materaca)</h3>
+<div class="fig">{{A3}}</div>
+
+<h2 class="pb">1. Rama stalowa – rura prostokątna 40×60×2 (budujesz jako pierwszą)</h2>
+<h3>Stal z góry</h3>
+<div class="fig">{{B1}}</div>
+<h3>Noga przy stopach – widok od strony stóp</h3>
+<div class="fig">{{B2}}</div>
+<p class="small">Noga przy wezgłowiu wygląda tak samo. Słupki: 40 w płaszczyźnie nogi, 60 w głąb. Poprzeczka leży na płasko na słupkach. Blachy 100×140 wystają 45 mm poza poprzeczkę (pod drewno).</p>
+<h3>Stal z prawego boku</h3>
+<div class="fig">{{B3}}</div>
+<p>Wszystkie cięcia pod 90°. Rura leży „na płasko” (60 w poziomie, 40 w pionie) w poprzeczkach i belce środkowej; w słupkach 40 jest w płaszczyźnie nogi, 60 w głąb.</p>
+
+<h3>Zespół A – noga przy stopach (spawana w całości)</h3>
+<table>
+  <tr><th class="ck"></th><th>Element</th><th class="n">Długość</th><th class="n">Szt.</th><th>Uwagi</th></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Płoza (na podłodze)</td><td class="n">1040</td><td class="n">1</td><td></td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Słupek</td><td class="n">284</td><td class="n">3</td><td>na obu końcach płozy i na środku</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Poprzeczka (góra nogi)</td><td class="n">1410</td><td class="n">1</td><td>wchodzi między boki drewnianej ramy</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Odcinek belki środkowej</td><td class="n">330</td><td class="n">1</td><td>od środka poprzeczki w stronę stóp, do czoła ramy</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Kątownik 100×100×5, szer. 40</td><td class="n">–</td><td class="n">4</td><td>przy poprzeczce, po 2 z każdej strony boku ramy</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Blacha 100×140×5</td><td class="n">–</td><td class="n">2</td><td>pod końcami poprzeczki, wkręty w górę w drewno</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Kątownik 50×50×5, szer. 40</td><td class="n">–</td><td class="n">2</td><td>na końcu odcinka 330, wkręty w czoło ramy</td></tr>
+</table>
+
+<h3>Zespół B – noga przy wezgłowiu (spawana w całości)</h3>
+<p>Identyczna jak zespół A, z jedną różnicą: <b>odcinek belki środkowej ma 200</b> (od poprzeczki do czoła ramy przy wezgłowiu).</p>
+
+<h3>Zespół C – belka środkowa (osobna, przykręcana)</h3>
+<table>
+  <tr><th class="ck"></th><th>Element</th><th class="n">Długość</th><th class="n">Szt.</th><th>Uwagi</th></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Belka 40×60 na płasko</td><td class="n">1360</td><td class="n">1</td><td>między poprzeczkami obu nóg</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Kątownik 50×50×5, szer. 40</td><td class="n">–</td><td class="n">4</td><td>po 2 na każdym końcu, przyspawane do belki; śruby w bok poprzeczek</td></tr>
+</table>
+
+<h3>Elementy luzem</h3>
+<table>
+  <tr><th class="ck"></th><th>Element</th><th class="n">Szt.</th><th>Uwagi</th></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Kątownik 100×100×5, szer. 40</td><td class="n">4</td><td>wewnętrzne narożniki drewnianej ramy, wkręty w czoło i w bok</td></tr>
+</table>
+
+<h3>Zestawienie stali</h3>
+<table>
+  <tr><th>Materiał</th><th>Elementy</th><th class="n">Razem</th></tr>
+  <tr><td>Rura 40×60×2</td><td>2× 1410, 2× 1040, 6× 284, 1× 1360, 1× 330, 1× 200</td><td class="n">8494 mm</td></tr>
+  <tr><td>Kątownik 100×100×5, szer. 40</td><td>8 w nogach + 4 narożne</td><td class="n">12 szt.</td></tr>
+  <tr><td>Kątownik 50×50×5, szer. 40</td><td>4 w nogach (czoło) + 4 na belce środkowej</td><td class="n">8 szt.</td></tr>
+  <tr><td>Blacha 5 mm</td><td>100×140</td><td class="n">4 szt.</td></tr>
+</table>
+<p class="small">Kątowniki: odcinek kątownika 100×100×5 lub 50×50×5 ucięty na 40 mm, albo płaskownik 40×5 zgięty pod 90° (rozwinięcie ok. 200 mm na kątownik 100 i 100 mm na kątownik 50).</p>
+
+<h3>Plan cięcia (przy rurach po 6 m, rzaz ok. 3 mm)</h3>
+<table>
+  <tr><th>Rura</th><th>Cięcia</th><th class="n">Zużyte</th><th class="n">Reszta</th></tr>
+  <tr><td>1</td><td>1410 · 1410 · 1360 · 1040 · 330 · 284</td><td class="n">≈ 5852</td><td class="n">≈ 150</td></tr>
+  <tr><td>2</td><td>1040 · 284 · 284 · 284 · 284 · 284 · 200</td><td class="n">≈ 2681</td><td class="n">≈ 3300</td></tr>
+</table>
+<p class="small">Jeśli rury mają inną długość, ułóż te same odcinki od najdłuższego. Poprzeczki 1410 utnij dokładnie i równo – to one wyznaczają wnętrze ramy drewnianej, którą budujesz później.</p>
+
+<h2 class="pb">2. Rama drewniana – lite drewno 90×90 (wenge, budujesz po stali)</h2>
+<table>
+  <tr><th class="ck"></th><th>Element</th><th class="n">Długość</th><th class="n">Szt.</th><th>Cięcia / uwagi</th></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Bok ramy</td><td class="n">2190</td><td class="n">2</td><td>końce 45° (ucios), wymiar po zewnętrznej krawędzi</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Czoło ramy (stopy i wezgłowie)</td><td class="n">1590</td><td class="n">2</td><td>końce 45°</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Nadstawka wezgłowia</td><td class="n">1590</td><td class="n">4</td><td>cięcia 90°, układane warstwami na czole, klej + wkręty konstrukcyjne</td></tr>
+</table>
+<p>Razem drewna 90×90: <b>ok. 13,9 m</b>. Wnętrze ramy dopasuj do gotowej stali: między bokami dokładnie długość poprzeczek (1410), między czołami dokładnie końce odcinków belki środkowej (2010). Wnętrze ramy: 1410 × 2010 (materac 1400 × 2000 + 10 mm luzu na prześcieradło). Wezgłowie: 5 warstw, góra na 774 mm, 86 mm nad materacem.</p>
+
+<h2>3. Stelaż</h2>
+<table>
+  <tr><th class="ck"></th><th>Element</th><th>Przekrój</th><th class="n">Długość</th><th class="n">Szt.</th><th>Uwagi</th></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Wspornik listew – przy stopach</td><td>50×30 na płasko</td><td class="n">320</td><td class="n">2</td><td>wpust 5 mm na obu końcach, dł. 95</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Wspornik listew – środek</td><td>50×30 na płasko</td><td class="n">1350</td><td class="n">2</td><td>wpust 5 mm na obu końcach, dł. 95</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Wspornik listew – przy wezgłowiu</td><td>50×30 na płasko</td><td class="n">190</td><td class="n">2</td><td>wpust 5 mm na całej długości</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Listwa stelaża</td><td>48×24</td><td class="n">1400</td><td class="n">20</td><td>odstępy ok. 53 mm; leżą na wspornikach, poprzeczkach i belce środkowej</td></tr>
+</table>
+<p class="small">Wspornik przykręcony do wewnętrznej strony boku ramy, góra równo z górą poprzeczek. Wpusty 5 mm to miejsce na kątowniki 100 przy poprzeczkach i w narożnikach.</p>
+<h3>Zakupy do stelaża</h3>
+<table>
+  <tr><th class="ck"></th><th>Co</th><th>Ile kupić</th><th>Uwagi</th></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Listwa strugana 48×24 (świerk), np. Konsta 48×24</td><td><b>10 szt. po 3 m</b> (+1 zapas) – po 2 listwy 1400 z każdej</td><td>przy długości 2,5 m wychodzi tylko 1 listwa z kawałka: 20 szt.</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Łata 50×30, np. Latte S10</td><td><b>2 szt. po 2,5 m</b></td><td>z każdej: 1350 + 320 + 190</td></tr>
+</table>
+<div class="note"><b>Odstęp listew:</b> materac BedStory (kieszeniowy, 30 cm, H4) nie ma podanego przez producenta odstępu; dla materaców kieszeniowych zaleca się najwyżej ok. 6–7 cm. Stelaż ma <b>20 listew co 53 mm</b> – mieści się z zapasem, a listwa 48×24 przy rozpiętości ok. 63 cm (od boku do belki środkowej) jest wystarczająco wytrzymała.</div>
+
+<h2>4. Platformy i skrzynki</h2>
+<table>
+  <tr><th class="ck"></th><th>Element</th><th>Wymiar</th><th class="n">Szt.</th><th>Uwagi</th></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Płyta platformy (sklejka)</td><td>870 × 580 × 18</td><td class="n">2</td><td>w poprzek łóżka: jedna przy stopach, jedna przy wezgłowiu</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Kółko</td><td>Ø 50, szer. 20</td><td class="n">8</td><td>po 4 na płytę, z boku płyty (nie pod nią), oś w połowie grubości płyty; toczą się na boki</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Skrzynka IKEA SAMLA 45 l</td><td>560 × 390 × 280</td><td class="n">4</td><td>po 2 obok siebie na płycie, dłuższym bokiem wzdłuż łóżka</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Materac</td><td>1400 × 2000 × 300</td><td class="n">1</td><td></td></tr>
+</table>
+<p class="small">Płyta leży 16–34 mm nad podłogą, wierzch skrzynki na 314 mm, spód ramy na 324 mm – przy wysuwaniu w bok zostaje 10 mm zapasu pod belką boczną.</p>
+
+<h2>5. Łączniki (propozycja – dobierz do tego, co masz)</h2>
+<table>
+  <tr><th class="ck"></th><th>Gdzie</th><th>Łącznik</th><th class="n">Szt.</th></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Belka środkowa do poprzeczek (4 kątowniki 50 × 2)</td><td>śruba M8 przez rurę + nakrętka samokontrująca i podkładki (lub nitonakrętki M8 w ściance poprzeczki)</td><td class="n">8</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Kątowniki 100 przy poprzeczkach → bok ramy (8 × 2)</td><td>wkręt do drewna ok. 5×40, łeb płaski</td><td class="n">16</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Kątowniki narożne 100 → czoło i bok (4 × 4)</td><td>wkręt do drewna ok. 5×40</td><td class="n">16</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Kątowniki 50 na odcinkach belki → czoło ramy (4 × 2)</td><td>wkręt do drewna ok. 5×40</td><td class="n">8</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Blachy pod poprzeczkami → spód boku ramy (4 × 4)</td><td>wkręt do drewna ok. 5×40</td><td class="n">16</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Wsporniki listew → bok ramy</td><td>wkręt ok. 5×70, co ok. 25 cm</td><td class="n">≈ 20</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Nadstawka wezgłowia (4 warstwy)</td><td>klej do drewna + wkręt konstrukcyjny ok. 6×160</td><td class="n">≈ 24</td></tr>
+  <tr><td class="ck"><i class="box"></i></td><td>Listwy stelaża (opcjonalnie, żeby nie przesuwały się)</td><td>wkręt ok. 4×30, po 1 na końcu</td><td class="n">≈ 40</td></tr>
+</table>
+<p class="small">Wkręty przez stal 5 mm: otwory Ø 5,5–6 w kątownikach i blachach wiercone przed spawaniem. Kup ok. 10–20% zapasu.</p>
+
+<h2>6. Sprawdź przed cięciem</h2>
+<div class="note">
+<ol>
+  <li><b>Poprzeczki 1410 i wnętrze ramy drewnianej</b> – stal budujesz pierwszą, więc to poprzeczki wyznaczają wnętrze ramy. Utnij je dokładnie na 1410, a ramę drewnianą dopasuj do nich (wnętrze 1410 × 2010).</li>
+  <li><b>Wysokość skrzynki SAMLA z pokrywą</b> – projekt zakłada 280. Od niej zależą słupki 284 (każdy 1 mm więcej skrzynki = 1 mm dłuższe słupki).</li>
+  <li><b>Kupione kółka</b> – projekt zakłada Ø 50 z osią w połowie grubości płyty 18 mm. Przy innej średnicy zmienia się wysokość płyty, a z nią słupki.</li>
+</ol>
+</div>
+
+
+
+</body>
+</html>

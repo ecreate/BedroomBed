@@ -49,7 +49,7 @@ PLATE_ON_WOOD = 45          # ile blachy wchodzi pod drewno (reszta pod poprzecz
 
 BATTEN_W, BATTEN_H = 50, 30  # wspornik listew: łata 50x30 na płasko
 SLAT_W, SLAT_H = 48, 24     # listwy stelaża (łata 48x24 na płasko)
-SLAT_GAP_MAX = 40           # max odstęp między listwami
+SLAT_GAP_MAX = 60           # max odstęp między listwami (materac kieszeniowy: zalecane <= 6-7 cm; daje 20 listew co 53 mm)
 SLAT_END_GAP = 2            # luz skrajnej listwy do czoła ramy
 
 FOOT_INSET = 450            # krawędź w nogach łóżka -> oś nogi

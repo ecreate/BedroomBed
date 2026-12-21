@@ -19,6 +19,18 @@ TMP = OUT[:-5] + ".glb"
 
 exec(open(os.path.join(HERE, "build_room.py"), encoding="utf-8").read())
 
+def layer_collections(lc):
+    yield lc
+    for child in lc.children:
+        yield from layer_collections(child)
+
+
+# kolekcje wyłączone w pliku (odznaczony checkbox) nie dają się zaznaczyć - włącz je
+for lc in layer_collections(bpy.context.view_layer.layer_collection):
+    if lc.name in ("Lozko", "Sypialnia", "Pies"):
+        lc.exclude = False
+        lc.hide_viewport = False
+
 bpy.ops.object.select_all(action="DESELECT")
 for name in ("Lozko", "Sypialnia", "Pies"):
     # lista z góry: zmiana widoczności w trakcie iteracji po kolekcji gubi obiekty
