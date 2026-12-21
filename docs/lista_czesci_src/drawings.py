@@ -25,7 +25,9 @@ def rect(view, p):
 
 class Drawing:
     def __init__(self, view, sel, pad=(260, 260, 260, 260)):
-        self.items = sorted((rect(view, p) + (p,) for p in parts if sel(p)), key=lambda r: r[4])
+        boxes = lambda p: [dict(p, lo=lo, hi=hi) for lo, hi in p.get("boxes", [(p["lo"], p["hi"])])]
+        self.items = sorted((rect(view, b) + (b,) for p in parts if sel(p) for b in boxes(p)),
+                            key=lambda r: r[4])
         self.u0 = min(r[0] for r in self.items) - pad[0]
         self.u1 = max(r[1] for r in self.items) + pad[1]
         self.v0 = min(r[2] for r in self.items) - pad[2]

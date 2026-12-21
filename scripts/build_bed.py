@@ -18,8 +18,8 @@ Konstrukcja (wersja 6, 4.blend):
   wpuszczona między boki drewna; jej spód jest równo ze spodem drewna,
 - na każdym z 4 połączeń poprzeczka/bok drewna: blacha 100x140x5 pod spodem
   (wkręty w górę w drewno, spaw do poprzeczki), a po obu stronach poprzeczki kątowniki
-  100x100x5 szer. 40 (spaw do poprzeczki, wkręty poziomo w bok drewna; razem 8),
-- w wewnętrznych narożnikach ramy drewnianej kątowniki 100x100x5 (wkręty w oba boki);
+  100x100x4 szer. 40 (spaw do poprzeczki, wkręty poziomo w bok drewna; razem 8),
+- w wewnętrznych narożnikach ramy drewnianej kątowniki 100x100x4 (wkręty w oba boki);
   przy wezgłowiu, gdzie poprzeczka stoi 100 mm od czoła, narożnik i kątownik poprzeczki
   są jednym ceownikiem U (spaw do poprzeczki, wkręty w bok i czoło),
 - belka środkowa w 3 odcinkach z rury 40x60 na płasko, równo z poprzeczkami; odcinek
@@ -55,7 +55,7 @@ SLAT_END_GAP = 2            # luz skrajnej listwy do czoła ramy
 
 FOOT_INSET = 450            # krawędź w nogach łóżka -> oś nogi
 HEAD_INSET = 320            # krawędź przy ścianie -> oś nogi (320: 2 kątowniki 100 między poprzeczką a czołem)
-ANGLE_L, ANGLE_H, ANGLE_T = 100, 40, 5   # kątownik poprzeczka/bok: ramię, szerokość, grubość
+ANGLE_L, ANGLE_H, ANGLE_T = 100, 40, 4   # kątownik poprzeczka/bok: ramię, szerokość, grubość
 ANGLE_S = 50                # ramię małego kątownika (belka środkowa / czoło ramy)
 LEG_BOT_W = 1000            # rozstaw osi zewnętrznych słupków nogi (szerzej = stabilniej)
 HEAD_EXTRA = 4              # wysokość nadstawki wezgłowia w belkach 90x90 nad czołem

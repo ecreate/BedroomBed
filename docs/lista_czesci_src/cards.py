@@ -43,7 +43,7 @@ def tube(length, face, note):
 def angle(arm, note):
     """Kątownik z boku (L) + szerokość 40."""
     k = 1.25 if arm == 100 else 1.6
-    a, t = arm * k, 5 * k * 1.6
+    a, t = arm * k, 4 * k * 1.6
     x0, y0 = 50, 24
     path = (f'M{x0},{y0} L{x0 + t},{y0} L{x0 + t},{y0 + a - t} L{x0 + a},{y0 + a - t} '
             f'L{x0 + a},{y0 + a} L{x0},{y0 + a} Z')
@@ -54,7 +54,7 @@ def angle(arm, note):
     bx = 270
     front = (f'<rect x="{bx}" y="{y0}" width="{40 * k}" height="{a}" fill="{STEEL}" stroke="#222" stroke-width="1.5"/>'
              + _dim_h(bx, bx + 40 * k, y0 + a + 22, "40")
-             + f'<text x="{bx + 40 * k + 14}" y="{y0 + a / 2}" font-size="12" font-family="Segoe UI,Arial" fill="#333">grubość 5</text>')
+             + f'<text x="{bx + 40 * k + 14}" y="{y0 + a / 2}" font-size="12" font-family="Segoe UI,Arial" fill="#333">grubość 4</text>')
     txt = f'<text x="20" y="{y0 + a + 50}" font-size="12" font-family="Segoe UI,Arial" fill="#555">{note}</text>'
     return f'<svg viewBox="0 0 500 {y0 + a + 34}" style="width:100%;display:block">{body}{front}</svg><p class="dnote">{note}</p>'
 
@@ -87,18 +87,18 @@ CARDS = [
      "1 na nogę, leży na słupkach, wystaje 185 mm za płozę z każdej strony. Utnij dokładnie – rama drewniana dopasowana do niej."),
     ("4", "Belka środkowa (przykręcana)", 1, "1360", "rura 40×60×2", "belka",
      tube(1360, 40, "Na płasko, góra równo z górą poprzeczek. Cięcia 90°. Osobny element – NIE spawać do nóg."),
-     "Między poprzeczkami obu nóg. Na każdym końcu 2 kątowniki 50 (karta 8), śruby M8 w bok poprzeczki."),
+     "Między poprzeczkami obu nóg. Na każdym końcu 2 kątowniki 50 (karta 8), śruby M8×80 przez poprzeczkę. Utnij dokładnie – lepiej 1 mm krócej niż dłużej."),
     ("5", "Odcinek belki – noga przy stopach", 1, "330", "rura 40×60×2", "odc_nogi",
      tube(330, 40, "Na płasko, góra równo z górą poprzeczki. Cięcia 90°. Przyspawany do nogi."),
-     "Od środka poprzeczki nogi przy stopach w stronę stóp, do czoła ramy. Na końcu 2 kątowniki 50."),
+     "Na środku szerokości, od zewnętrznej ścianki poprzeczki nogi przy stopach do czoła ramy. Na końcu 2 kątowniki 50."),
     ("6", "Odcinek belki – noga przy wezgłowiu", 1, "200", "rura 40×60×2", "odc_wezgl",
      tube(200, 40, "Na płasko, góra równo z górą poprzeczki. Cięcia 90°. Przyspawany do nogi."),
-     "Od środka poprzeczki nogi przy wezgłowiu w stronę wezgłowia, do czoła ramy. Na końcu 2 kątowniki 50."),
-    ("7", "Kątownik 100×100", 12, "100 × 100 × 5, szer. 40", "kątownik lub płaskownik 40×5 dł. 200", "kat100",
+     "Na środku szerokości, od zewnętrznej ścianki poprzeczki nogi przy wezgłowiu do czoła ramy. Na końcu 2 kątowniki 50."),
+    ("7", "Kątownik 100×100", 12, "100 × 100 × 4, szer. 40", "kątownik lub płaskownik 40×4 dł. 200", "kat100",
      angle(100, "8 szt.: jedno ramię spaw do poprzeczki, w drugim 2 otwory Ø6. 4 szt. narożne: 2 otwory Ø6 w każdym ramieniu."),
-     "8 przyspawanych przy końcach poprzeczek (po 2 z obu stron), przylegają do boków drewna. 4 luzem w narożnikach ramy drewnianej."),
-    ("8", "Kątownik 50×50", 8, "50 × 50 × 5, szer. 40", "kątownik lub płaskownik 40×5 dł. 100", "kat50",
-     angle(50, "4 szt. na belce środkowej: otwory Ø9 pod M8. 4 szt. na odcinkach 330/200: otwory Ø6 pod wkręty."),
+     "8 przyspawanych przy końcach poprzeczek (po 2 z obu stron), przylegają do boków drewna. 4 luzem w narożnikach ramy drewnianej – 2 narożne przy wezgłowiu z ramieniem ok. 97 mm (bez luzu przy 100)."),
+    ("8", "Kątownik 50×50", 8, "50 × 50 × 4, szer. 40", "kątownik lub płaskownik 40×4 dł. 100", "kat50",
+     angle(50, "4 szt. na belce środkowej: 2 otwory Ø9 pod M8, 17 i 37 mm od narożnika, na środku szerokości 40. 4 szt. na odcinkach 330/200: 2 otwory Ø6 pod wkręty."),
      "Po 2 na każdym końcu belki 1360 (śruby w poprzeczkę) i po 2 na końcach odcinków 330 i 200 (wkręty w czoło ramy)."),
     ("9", "Blacha pod końcem poprzeczki", 4, "140 × 100 × 5", "blacha 5 mm", "blacha",
      plate("Spaw pod końcem poprzeczki, 45 mm wystaje pod drewno – wkręty w górę w spód boku ramy."),
