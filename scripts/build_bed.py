@@ -9,7 +9,8 @@ Układ: X = szerokość, Y = długość (+Y = wezgłowie / ściana), Z = góra.
 
 Konstrukcja (wersja 6, 4.blend):
 - rama zewnętrzna: lite belki drewniane 90x90, łączone na ucios 45°; na czole przy
-  wezgłowiu nadstawka z kolejnych belek 90x90 (HEAD_EXTRA warstw, cięcia 90°),
+  wezgłowiu nadstawka 90x90 wysokości HEAD_EXTRA belek, cięcia 90°: pusta (HEAD_HOLLOW) =
+  górna belka na 2 słupkach nad końcami boków, otwór szerokości wnętrza ramy za materacem,
 - 2 nogi-ramki z rury 40x60 (40 w płaszczyźnie nogi, 60 w głąb): płoza + 3 pionowe
   słupki (końce płozy + środek pod belką środkową), same cięcia pod 90°; osadzone asymetrycznie: 450 mm od krawędzi w nogach,
   320 mm od krawędzi przy ścianie,
@@ -57,7 +58,8 @@ HEAD_INSET = 320            # krawędź przy ścianie -> oś nogi (320: 2 kątow
 ANGLE_L, ANGLE_H, ANGLE_T = 100, 40, 5   # kątownik poprzeczka/bok: ramię, szerokość, grubość
 ANGLE_S = 50                # ramię małego kątownika (belka środkowa / czoło ramy)
 LEG_BOT_W = 1000            # rozstaw osi zewnętrznych słupków nogi (szerzej = stabilniej)
-HEAD_EXTRA = 4              # belki 90x90 ułożone na czole przy wezgłowiu (nadstawka)
+HEAD_EXTRA = 4              # wysokość nadstawki wezgłowia w belkach 90x90 nad czołem
+HEAD_HOLLOW = True          # True: górna belka + 2 słupki na końcach, otwór 1410 pod spodem (za materacem)
 
 # do rachunku stabilności (wartości ostrożne, czyli raczej lekkie)
 WOOD_KG_M3 = 500            # sosna ~500, dąb ~700
@@ -261,13 +263,29 @@ cut += [("drewno", "90x90", OL, 2, "boki, końce 45°"),
 # Nadstawka wezgłowia: kolejne belki 90x90 na pełną szerokość, ułożone na czole ramy,
 # cięcia 90°; każda warstwa klejona i skręcona z niższą wkrętami konstrukcyjnymi
 Z_HEAD_TOP = Z_TOP + HEAD_EXTRA * BEAM
-for i in range(HEAD_EXTRA):
-    part(f"Rama_wezglowie_nadstawka_{i + 1}", (0, OL / 2 - BEAM / 2, Z_TOP + BEAM * (i + 0.5)),
-         (OW, BEAM, BEAM), oak, bed, g_wood,
-         label=f"{BEAM}x{BEAM}, dł. {OW}, cięcia 90°, warstwa {i + 1} nad czołem")
-if HEAD_EXTRA:
-    cut.append(("drewno", "90x90", OW, HEAD_EXTRA,
-                "nadstawka wezgłowia, cięcia 90°, klejone warstwami + wkręty konstrukcyjne"))
+y_head = OL / 2 - BEAM / 2
+if HEAD_EXTRA and HEAD_HOLLOW:
+    # pusta: górna belka na całą szerokość + 2 słupki nad końcami boków; otwór = wnętrze ramy
+    post_h = (HEAD_EXTRA - 1) * BEAM
+    for s_, side in ((-1, "L"), (1, "P")):
+        part(f"Rama_wezglowie_slupek_{side}", (s_ * (OW / 2 - BEAM / 2), y_head, Z_TOP + post_h / 2),
+             (BEAM, BEAM, post_h), oak, bed, g_wood,
+             label=f"{BEAM}x{BEAM}, dł. {post_h}, cięcia 90°, pionowo na czole ramy")
+    part("Rama_wezglowie_gorna", (0, y_head, Z_HEAD_TOP - BEAM / 2), (OW, BEAM, BEAM), oak, bed, g_wood,
+         label=f"{BEAM}x{BEAM}, dł. {OW}, cięcia 90°, na słupkach")
+    cut.append(("drewno", "90x90", OW, 1, "wezgłowie: górna belka, cięcia 90°"))
+    cut.append(("drewno", "90x90", post_h, 2,
+                f"wezgłowie: słupki na końcach czoła, cięcia 90°; otwór {IW} x {post_h} pod górną belką"))
+    head_vol = (OW + 2 * post_h) * BEAM * BEAM
+else:
+    for i in range(HEAD_EXTRA):
+        part(f"Rama_wezglowie_nadstawka_{i + 1}", (0, y_head, Z_TOP + BEAM * (i + 0.5)),
+             (OW, BEAM, BEAM), oak, bed, g_wood,
+             label=f"{BEAM}x{BEAM}, dł. {OW}, cięcia 90°, warstwa {i + 1} nad czołem")
+    if HEAD_EXTRA:
+        cut.append(("drewno", "90x90", OW, HEAD_EXTRA,
+                    "nadstawka wezgłowia, cięcia 90°, klejone warstwami + wkręty konstrukcyjne"))
+    head_vol = HEAD_EXTRA * OW * BEAM * BEAM
 
 # Rama stalowa: poprzeczki nóg + belka środkowa, wszystko z rury 40x60 na płasko
 g_steel = group("Rama_stalowa", bed)
@@ -531,7 +549,7 @@ print(f"Wymiar zewnętrzny: {OW} x {OL} mm; rama drewniana {Z_WOOD}-{Z_TOP} mm, 
       f"listwy {SLAT_BOT}-{SLAT_TOP}, góra materaca {SLAT_TOP + MATTRESS_H} mm "
       f"(materac schowany w ramie na {Z_TOP - SLAT_TOP} mm)")
 if HEAD_EXTRA:
-    print(f"Wezgłowie: {1 + HEAD_EXTRA} belek, góra {Z_HEAD_TOP} mm, "
+    print(f"Wezgłowie: {'puste (górna belka + 2 słupki), otwór %d x %d' % (IW, (HEAD_EXTRA - 1) * BEAM) if HEAD_HOLLOW else '%d belek' % (1 + HEAD_EXTRA)}, góra {Z_HEAD_TOP} mm, "
           f"{Z_HEAD_TOP - (SLAT_TOP + MATTRESS_H)} mm nad materacem")
 print(f"Poprzeczki i belka środkowa {Z_WOOD}-{SLAT_BOT} mm; nogi {LEG_H} mm; "
       f"miejsce na platformę wzdłuż {y_hi - y_lo:.0f} mm (potrzeba {plat_need} z kółkami)")
@@ -549,7 +567,7 @@ wood_m3 = sum(q * L * (int(p.split("x")[0]) * int(p.split("x")[1])) * 1e-9
               for m, p, L, q, _ in cut if m == "drewno")
 steel_m = sum(q * L / 1000 for m, p, L, q, _ in cut if m == "stal" and p == "40x60")
 W = wood_m3 * WOOD_KG_M3 + steel_m * STEEL_KG_M + MATTRESS_KG
-W_head = HEAD_EXTRA * OW * BEAM * BEAM * 1e-9 * WOOD_KG_M3   # nadstawka przesuwa środek ciężkości
+W_head = head_vol * 1e-9 * WOOD_KG_M3              # nadstawka przesuwa środek ciężkości
 y_cg = W_head * (OL / 2 - BEAM / 2) / W
 b = LEG_BOT_W / 2                                   # krawędź podparcia w poprzek
 y_foot_edge = Y_FOOT - TUBE_H / 2                   # zewnętrzne lico płozy w nogach

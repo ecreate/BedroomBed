@@ -10,11 +10,11 @@ metadata:
 
 Stage 2 of the project, started 2026-12-17: an interactive three.js visualization of the user's bedroom with the new bed (from 5.blend). It must work on a PC (mouse, touchpad) and on a phone (touch).
 
-**Progress as of 2026-12-17 evening:** working, and the user has iterated on it 6 times. The artifact is at version 1797865190-af08 (2026-12-21: crosswise platforms, 20 slats, bed at 688).
+**Progress as of 2026-12-17 evening:** working, and the user has iterated on it 6 times. The artifact is at version 1797865696-5130 (2026-12-21: crosswise platforms, 20 slats, bed at 688).
 **Committed and pushed:** 183a7fd (2026-12-17): scripts, web/ and memory. 6.blend (saved by the user 2026-12-17) holds the full scene: the bed in wenge, the room with the chimney, and Cezary. It is the latest file; export with `blender -b 6.blend --python scripts/export_web.py`.
 
 **Artifact:** "Sypialnia z łóżkiem lewitującym", slug 193e55d1-bbdf-4485-aa26-4105b518051d, https://claude.ai/artifact/47oBBDDdN2ZpD1Z5vLj35E (read=owner). To republish:
-1. Run `blender -b 7.blend --python scripts/export_web.py` (or a copy saved from the live scene if it has unsaved changes).
+1. Run `blender -b 8.blend --python scripts/export_web.py` (or a copy saved from the live scene if it has unsaved changes).
 2. Call publish_files with web/index.html and web/sypialnia.json, base_version set to the last published version.
 
 For a local check, serve web/ with Blender's Python http.server on 127.0.0.1:8765 and open it in Chrome. Switch views with JS .click(): coordinate clicks missed because the window scale differs.

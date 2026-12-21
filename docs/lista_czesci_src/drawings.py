@@ -60,9 +60,9 @@ class Drawing:
         cx, cy = self.X(u) - 10, self.Y((a + b) / 2)
         o.append(f'<text x="{cx}" y="{cy}" class="t" transform="rotate(-90 {cx} {cy})">{t}</text>')
 
-    def label(self, u, v, text, anchor="middle", size=1.0):
+    def label(self, u, v, text, anchor="middle", size=1.0, fill="#333"):
         self.out.append(f'<text x="{self.X(u)}" y="{self.Y(v)}" class="lbl" text-anchor="{anchor}" '
-                        f'style="font-size:{TXT * size}px">{text}</text>')
+                        f'style="font-size:{TXT * size}px;fill:{fill}">{text}</text>')
 
     def svg(self, width_mm):
         w, h = self.u1 - self.u0, self.v1 - self.v0
@@ -85,7 +85,7 @@ no_mattress = lambda p: p["m"] != "Materac"
 out = {}
 
 # ---------- A1: całe łóżko od strony stóp
-d = Drawing("front", no_room, pad=(120, 520, 260, 120))
+d = Drawing("front", no_mattress, pad=(120, 520, 260, 120))
 d.dim_h(-795, 795, -150, ext_from=0)
 d.dim_h(-520, 520, -70, "1040 (płoza)", ext_from=0)
 right = 795
@@ -93,10 +93,13 @@ d.dim_v(0, 324, right + 110, ext_from=right)
 d.dim_v(324, 414, right + 110, ext_from=right)
 d.dim_v(0, 688, right + 240, "688 (materac)", ext_from=right)
 d.dim_v(0, 774, right + 370, "774 (wezgłowie)", ext_from=right)
+d.label(0, 560, "otwór 1410 × 270 (za materacem, od strony ściany)", size=0.9)
+d.label(0, 737, "wezgłowie – górna belka", size=0.8, fill="#fff")
+d.label(0, 355, "czoło ramy przy stopach", size=0.8, fill="#fff")
 out["A1"] = d.svg(150)
 
 # ---------- A2: całe łóżko z prawego boku (wezgłowie po prawej)
-d = Drawing("side", no_room, pad=(120, 260, 300, 120))
+d = Drawing("side", no_mattress, pad=(120, 260, 300, 120))
 d.dim_h(-1095, 1095, -200, ext_from=0)
 d.dim_h(-1095, -645, -90, "450", ext_from=0)
 d.dim_h(-645, 775, -90, "1420 (osie nóg)", ext_from=0)
@@ -162,6 +165,9 @@ d.label(600, 150, "noga przy wezgłowiu", anchor="end", size=0.85)
 out["B3"] = d.svg(175)
 
 html = open(S + "/lista.html", encoding="utf-8").read()
+sys.path.insert(0, S)
+from cards import cards_html
+html = html.replace("{{CARDS}}", cards_html())
 for k, v in out.items():
     html = html.replace("{{" + k + "}}", v)
 open(S + "/lista_out.html", "w", encoding="utf-8").write(html)
