@@ -23,11 +23,33 @@ def rect(view, p):
         return lo[1], hi[1], lo[2], hi[2], (lo[0] + hi[0]) / 2
 
 
+def hull(pts):
+    """Otoczka wypukła punktów 2D (monotone chain)."""
+    pts = sorted(set(pts))
+    def half(ps):
+        h = []
+        for p in ps:
+            while len(h) >= 2 and (h[-1][0] - h[-2][0]) * (p[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0]) <= 0:
+                h.pop()
+            h.append(p)
+        return h[:-1]
+    return half(pts) + half(pts[::-1])
+
+
+def outline(view, p):
+    """Obrys w rzucie: wielokąt dla rur ciętych pod 45° (front/bok), inaczej None (prostokąt)."""
+    if "pts" not in p or view == "top":
+        return None
+    i, j = (0, 2) if view == "front" else (1, 2)
+    return hull([(q[i], q[j]) for q in p["pts"]])
+
+
 class Drawing:
     def __init__(self, view, sel, pad=(260, 260, 260, 260)):
         boxes = lambda p: [dict(p, lo=lo, hi=hi) for lo, hi in p.get("boxes", [(p["lo"], p["hi"])])]
         self.items = sorted((rect(view, b) + (b,) for p in parts if sel(p) for b in boxes(p)),
                             key=lambda r: r[4])
+        self.view = view
         self.u0 = min(r[0] for r in self.items) - pad[0]
         self.u1 = max(r[1] for r in self.items) + pad[1]
         self.v0 = min(r[2] for r in self.items) - pad[2]
@@ -71,6 +93,12 @@ class Drawing:
         body = []
         for u0, u1, v0, v1, _, p in self.items:
             m = p["m"]
+            poly = outline(self.view, p)
+            if poly:
+                pts = " ".join(f"{self.X(u):.1f},{self.Y(v):.1f}" for u, v in poly)
+                body.append(f'<polygon points="{pts}" fill="{FILL.get(m, "#ddd")}" '
+                            f'stroke="{EDGE.get(m, "#222")}" stroke-width="{SW}"/>')
+                continue
             body.append(f'<rect x="{self.X(u0)}" y="{self.Y(v1)}" width="{u1 - u0}" height="{v1 - v0}" '
                         f'fill="{FILL.get(m, "#ddd")}" stroke="{EDGE.get(m, "#222")}" stroke-width="{SW}"/>')
         style = (f"<style>.dim{{stroke:#c0392b;stroke-width:2.4}}.tick{{stroke:#c0392b;stroke-width:4}}"
@@ -147,10 +175,11 @@ d.dim_h(-20, 20, -80, "40", ext_from=0)
 d.dim_h(20, 480, -80, "460", ext_from=0)
 d.dim_h(480, 520, -80, "40", ext_from=0)
 r = 705 + 90
-d.dim_v(0, 40, r, ext_from=520)
-d.dim_v(40, 324, r, "284 (słupek)", ext_from=520)
+d.dim_v(0, 324, r + 85, "324 (słupek zewn.)", ext_from=520)
+d.dim_v(40, 324, -705 - 90, "284 (słupek środkowy)", ext_from=-20)
+d.dim_h(-480, 480, 40 + 70, "960 (płoza u góry)", ext_from=40)
 d.dim_v(324, 364, r, ext_from=705)
-d.dim_v(0, 364, r + 170, "364")
+d.dim_v(0, 364, r + 190, "364")
 out["B2"] = d.svg(170)
 
 # ---------- B3: stal z prawego boku

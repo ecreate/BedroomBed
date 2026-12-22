@@ -7,8 +7,10 @@ for o in sc.objects:
     if steel:
         m = o.active_material
         n = o.name
-        col = (0.85, 0.35, 0.1, 1) if n == "Stal_srodek_2" or n.startswith("Katownik_srodek") else \
-              (0.15, 0.35, 0.75, 1) if n.startswith("Katownik_rog") else (0.25, 0.25, 0.27, 1)
+        # 3 wyraźnie różne jasności (czytelne na wydruku czarno-białym):
+        # belka przykręcana bardzo ciemna, kątowniki narożne jasne, nogi średnio szare
+        col = (0.06, 0.012, 0.0, 1) if n == "Stal_srodek_2" or n.startswith("Katownik_srodek") else \
+              (0.55, 0.75, 1.0, 1) if n.startswith("Katownik_rog") else (0.30, 0.30, 0.32, 1)
         o.color = col
 sc.render.engine = "BLENDER_WORKBENCH"
 sh = sc.display.shading

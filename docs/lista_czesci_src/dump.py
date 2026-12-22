@@ -10,6 +10,9 @@ for o in bpy.data.collections["Lozko"].all_objects:
               "hi": [round(max(v[i] for v in vs) * 1000, 1) for i in range(3)]})
     # kątowniki i wsporniki z wpustami są złożone z kilku prostopadłościanów (po 8 wierzchołków):
     # zapisz każdy osobno, żeby rzut z góry pokazał kształt L, a nie pełny kwadrat obrysu
+    # rury nóg cięte pod 45°: zapisz wierzchołki, rzuty z boku rysują wtedy ich prawdziwy obrys
+    if o.name.startswith("Noga_"):
+        d[-1]["pts"] = [[round(v[i] * 1000, 1) for i in range(3)] for v in vs]
     if o.name.startswith(("Katownik", "Ceownik", "Wspornik")) and len(vs) % 8 == 0 and len(vs) > 8:
         d[-1]["boxes"] = [[[round(min(v[i] for v in vs[k:k + 8]) * 1000, 1) for i in range(3)],
                            [round(max(v[i] for v in vs[k:k + 8]) * 1000, 1) for i in range(3)]]

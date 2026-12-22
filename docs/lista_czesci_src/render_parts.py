@@ -2,7 +2,8 @@
 import bpy, sys, re, mathutils
 outdir = sys.argv[sys.argv.index("--") + 1]
 GROUPS = {
-    "slupek": r"Noga_.*_slupek_",
+    "slupek_zew": r"Noga_.*_slupek_zew",
+    "slupek_sr": r"Noga_.*_slupek_srodek",
     "ploza": r"Noga_.*_ploza",
     "poprzeczka": r"Stal_poprzeczka_",
     "belka": r"Stal_srodek_2$",
@@ -35,7 +36,8 @@ for key, pat in GROUPS.items():
     for o in steel:
         hit = re.match(pat, o.name) is not None
         n += hit
-        o.color = (0.95, 0.45, 0.08, 1) if hit else (0.62, 0.62, 0.65, 1)
+        # kontrast także na wydruku czarno-białym: element bardzo ciemny, reszta jasnoszara
+        o.color = (0.06, 0.012, 0.0, 1) if hit else (0.55, 0.55, 0.58, 1)
     sc.render.filepath = f"{outdir}/el_{key}.png"
     bpy.ops.render.render(write_still=True)
     print("OK", key, n)

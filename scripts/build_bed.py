@@ -45,6 +45,7 @@ FIT = 10                    # luz na materac (łącznie na szerokości i długo�
 BEAM = 90                   # lita belka ramy 90x90
 
 TUBE_W, TUBE_H = 40, 60     # rura stalowa 40x60 (wąski x szeroki bok)
+TUBE_T = 2                  # ścianka rury; w modelu rury są puste w środku (otwarte końce)
 PLATE_W, PLATE_L, PLATE_T = 100, 140, 5   # blacha uchwytu: w poprzek, wzdłuż, grubość
 PLATE_ON_WOOD = 45          # ile blachy wchodzi pod drewno (reszta pod poprzeczkę)
 
@@ -173,11 +174,50 @@ def group(name, col, parent=None):
     return e
 
 
-def part(name, center, size, mat, col, parent=None, rot=None, label=None):
-    """Osobny element (własny obiekt, środek w środku elementu); wymiary w mm."""
+def tube_into(bm, size, wall, miter=None):
+    """Rura prostokątna wzdłuż najdłuższego wymiaru: ścianka wall, otwarte końce.
+    miter = {koniec (-1/+1): (oś k, strona s)}: ten koniec cięty pod 45° w płaszczyźnie
+    (oś rury, k); długi bok (pełna długość) jest po stronie s osi k, krótki o size[k] krótszy."""
+    ax = max(range(3), key=lambda i: size[i])
+    a, b = [k for k in range(3) if k != ax]
+    half_l = size[ax] / 2
+    corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+    miter = miter or {}
+
+    def ring(end, inset):
+        out = []
+        for sa, sb in corners:
+            c = [0.0, 0.0, 0.0]
+            c[a] = sa * (size[a] / 2 - inset)
+            c[b] = sb * (size[b] / 2 - inset)
+            l = half_l
+            if end in miter:
+                k, s = miter[end]
+                l -= size[k] / 2 - s * c[k]        # 45°: cofnięcie = odległość od długiego boku
+            c[ax] = end * l
+            out.append(bm.verts.new([v * MM for v in c]))
+        return out
+
+    o0, i0, o1, i1 = ring(-1, 0), ring(-1, wall), ring(1, 0), ring(1, wall)
+    for k in range(4):
+        n = (k + 1) % 4
+        bm.faces.new((o0[k], o0[n], o1[n], o1[k]))   # ścianka zewnętrzna
+        bm.faces.new((i0[k], i1[k], i1[n], i0[n]))   # ścianka wewnętrzna
+        bm.faces.new((o0[k], i0[k], i0[n], o0[n]))   # czoło rury z jednej strony
+        bm.faces.new((o1[k], o1[n], i1[n], i1[k]))   # i z drugiej
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+
+
+def part(name, center, size, mat, col, parent=None, rot=None, label=None, hollow=False,
+         miter=None):
+    """Osobny element (własny obiekt, środek w środku elementu); wymiary w mm.
+    hollow=True: rura prostokątna o ściance TUBE_T zamiast pełnego prostopadłościanu."""
     bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Diagonal(
-        (size[0] * MM, size[1] * MM, size[2] * MM, 1.0)))
+    if hollow:
+        tube_into(bm, size, TUBE_T, miter)
+    else:
+        bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Diagonal(
+            (size[0] * MM, size[1] * MM, size[2] * MM, 1.0)))
     ob = obj_from_bm(name, bm, mat, col)
     ob.parent = parent
     m = Matrix.Translation(Vector(center) * MM)
@@ -292,11 +332,11 @@ g_steel = group("Rama_stalowa", bed)
 z_flat = Z_WOOD + TUBE_W / 2
 for y, side in ((Y_FOOT, "nogi"), (Y_HEAD, "wezglowie")):
     part(f"Stal_poprzeczka_{side}", (0, y, z_flat), (IW, TUBE_H, TUBE_W), steel, bed,
-         g_steel, label=f"{TUBE_W}x{TUBE_H} na płasko, dł. {IW}")
+         g_steel, label=f"{TUBE_W}x{TUBE_H}x{TUBE_T} na płasko, dł. {IW}", hollow=True)
 cut.append(("stal", "40x60", IW, 2, "poprzeczki na płasko = góra nóg"))
 for i, (tag, a, b) in enumerate(SPANS, start=1):
     part(f"Stal_srodek_{i}", (0, (a + b) / 2, z_flat), (TUBE_H, b - a, TUBE_W), steel,
-         bed, g_steel, label=f"{TUBE_W}x{TUBE_H} na płasko, dł. {b - a:.0f}")
+         bed, g_steel, label=f"{TUBE_W}x{TUBE_H}x{TUBE_T} na płasko, dł. {b - a:.0f}", hollow=True)
     how = "przykręcany kątownikami do poprzeczek" if tag == "2_srodek" else "spawany"
     cut.append(("stal", "40x60", b - a, 1, f"belka środkowa na płasko, odcinek {i} ({how})"))
 
@@ -383,21 +423,36 @@ if u_head:
     cut.append(("stal", f"płaskownik {ANGLE_H}x{ANGLE_T}", 2 * ANGLE_L + y_gap_head, 2,
                 "ceowniki U przy wezgłowiu (zgięte 2x pod 90°)"))
 
-# Nogi: prostokątne ramki pod poprzeczkami (40 w płaszczyźnie, 60 w głąb), same cięcia 90°:
+# Nogi: prostokątne ramki pod poprzeczkami (40 w płaszczyźnie, 60 w głąb):
 # płoza na podłodze + 3 pionowe słupki: na końcach płozy i na środku (pod belką środkową,
-# która oddaje tam obciążenie z listew); słupki spawane do płozy i do spodu poprzeczki
+# która oddaje tam obciążenie z listew); słupki spawane do płozy i do spodu poprzeczki.
+# Dolne narożniki na ucios 45° (LEG_MITER): płoza i zewnętrzne słupki cięte pod 45°,
+# więc z boku nie widać otwartego końca rury; zewnętrzny słupek sięga wtedy do podłogi.
+LEG_MITER = True
 runner_len = LEG_BOT_W + TUBE_W
-post_len = LEG_H - TUBE_W
+post_len = LEG_H - TUBE_W                           # słupek środkowy (i zewnętrzne bez uciosu)
+outer_len = LEG_H if LEG_MITER else post_len        # zewnętrzny słupek po długim boku
 for y, nm in ((Y_FOOT, "nogi"), (Y_HEAD, "wezglowie")):
     g_leg = group(f"Noga_stal_{nm}", bed, g_steel)
     part(f"Noga_{nm}_ploza", (0, y, TUBE_W / 2), (runner_len, TUBE_H, TUBE_W), steel, bed,
-         g_leg, label=f"{TUBE_W}x{TUBE_H}, dł. {runner_len}, cięcia 90°")
+         g_leg, label=(f"{TUBE_W}x{TUBE_H}x{TUBE_T}, dł. {runner_len} po spodzie, oba końce 45°"
+                       if LEG_MITER else f"{TUBE_W}x{TUBE_H}x{TUBE_T}, dł. {runner_len}, cięcia 90°"),
+         hollow=True, miter={-1: (2, -1), 1: (2, -1)} if LEG_MITER else None)
     for x, kind in ((-LEG_BOT_W / 2, "zew_L"), (0, "srodek"), (LEG_BOT_W / 2, "zew_P")):
-        part(f"Noga_{nm}_slupek_{kind}", (x, y, TUBE_W + post_len / 2),
-             (TUBE_W, TUBE_H, post_len), steel, bed, g_leg,
-             label=f"{TUBE_W}x{TUBE_H}, dł. {post_len}, cięcia 90°")
-cut += [("stal", "40x60", runner_len, 2, "nogi: płozy"),
-        ("stal", "40x60", post_len, 6, "nogi: słupki (3 na nogę: końce płozy + środek)")]
+        outer = kind != "srodek" and LEG_MITER
+        length = outer_len if outer else post_len
+        part(f"Noga_{nm}_slupek_{kind}", (x, y, LEG_H - length / 2),
+             (TUBE_W, TUBE_H, length), steel, bed, g_leg,
+             label=(f"{TUBE_W}x{TUBE_H}x{TUBE_T}, dł. {length} po zewnętrznym boku, dół 45°, góra 90°"
+                    if outer else f"{TUBE_W}x{TUBE_H}x{TUBE_T}, dł. {length}, cięcia 90°"),
+             hollow=True, miter={-1: (0, 1 if x > 0 else -1)} if outer else None)
+if LEG_MITER:
+    cut += [("stal", "40x60", runner_len, 2, "nogi: płozy, oba końce 45° (wymiar po spodzie)"),
+            ("stal", "40x60", outer_len, 4, "nogi: zewnętrzne słupki, dół 45° (wymiar po zewnętrznym boku), góra 90°"),
+            ("stal", "40x60", post_len, 2, "nogi: środkowe słupki, cięcia 90°")]
+else:
+    cut += [("stal", "40x60", runner_len, 2, "nogi: płozy"),
+            ("stal", "40x60", post_len, 6, "nogi: słupki (3 na nogę: końce płozy + środek)")]
 
 # Stelaż: wsporniki listew przy bokach + listwy.
 # Każdy koniec zaczyna się za kątownikiem (ANGLE_T od poprzeczki / czoła ramy) i ma od
